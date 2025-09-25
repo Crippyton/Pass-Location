@@ -1,0 +1,387 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Relatórios - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-chart-bar"></i>
+                Relatórios e Estatísticas
+            </h1>
+            <div class="btn-group">
+                <button class="btn btn-outline-primary" onclick="exportData('pdf')">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+                <button class="btn btn-outline-success" onclick="exportData('excel')">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button class="btn btn-outline-info" onclick="exportData('csv')">
+                    <i class="fas fa-file-csv"></i> CSV
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cards de Resumo -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.total_projects }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-folder"></i>
+                    Total de Projetos
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.total_collections }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-database"></i>
+                    Total de Coletas
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.collections_by_day|length }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-calendar"></i>
+                    Dias Ativos
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ (stats.total_collections / stats.total_projects)|round(1) if stats.total_projects > 0 else 0 }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-chart-line"></i>
+                    Média por Projeto
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Gráfico de Coletas por Projeto -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie"></i>
+                    Coletas por Projeto
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="projectChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gráfico de Coletas por Dia -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line"></i>
+                    Coletas por Dia (30 dias)
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="dailyChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Top Projetos -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-trophy"></i>
+                    Top 5 Projetos Mais Ativos
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.top_projects %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Posição</th>
+                                <th>Projeto</th>
+                                <th>Coletas</th>
+                                <th>Progresso</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for project in stats.top_projects %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{{ 'warning' if loop.index == 1 else 'primary' if loop.index <= 3 else 'secondary' }}">
+                                        #{{ loop.index }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong>{{ project.name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">{{ project.collections }}</span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ (project.collections / stats.top_projects[0].collections * 100)|round(1) }}%">
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                    <p>Nenhum dado disponível para exibir</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estatísticas Detalhadas -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Estatísticas Detalhadas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="border-end">
+                            <h4 class="text-primary mb-1">{{ stats.total_projects }}</h4>
+                            <small class="text-muted">Projetos</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <h4 class="text-success mb-1">{{ stats.total_collections }}</h4>
+                        <small class="text-muted">Coletas</small>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6>Distribuição por Projeto:</h6>
+                    {% for project in stats.collections_by_project %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">{{ project.name }}</span>
+                        <span class="badge bg-primary">{{ project.count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6>Atividade Recente:</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">Últimos 7 dias</span>
+                        <span class="badge bg-info">{{ stats.collections_by_day|selectattr('date', 'ge', (moment().subtract(7, 'days').format('YYYY-MM-DD') if moment else '2024-01-01'))|list|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">Últimos 30 dias</span>
+                        <span class="badge bg-info">{{ stats.collections_by_day|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros Avançados -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-filter"></i>
+                    Filtros Avançados
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="filterForm">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Período</label>
+                            <select class="form-select" name="period">
+                                <option value="7">Últimos 7 dias</option>
+                                <option value="30" selected>Últimos 30 dias</option>
+                                <option value="90">Últimos 90 dias</option>
+                                <option value="365">Último ano</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Projeto</label>
+                            <select class="form-select" name="project">
+                                <option value="">Todos os projetos</option>
+                                <!-- Projetos serão carregados via JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Tipo de Dados</label>
+                            <select class="form-select" name="data_type">
+                                <option value="all">Todos os dados</option>
+                                <option value="location">Apenas localização</option>
+                                <option value="device">Apenas dispositivo</option>
+                                <option value="photo">Apenas fotos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Aplicar Filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Dados para os gráficos
+const projectData = {{ stats.collections_by_project|tojson }};
+const dailyData = {{ stats.collections_by_day|tojson }};
+
+// Gráfico de Projetos (Pizza)
+const projectCtx = document.getElementById('projectChart').getContext('2d');
+new Chart(projectCtx, {
+    type: 'doughnut',
+    data: {
+        labels: projectData.map(p => p.name),
+        datasets: [{
+            data: projectData.map(p => p.count),
+            backgroundColor: [
+                '#667eea',
+                '#764ba2',
+                '#f093fb',
+                '#f5576c',
+                '#4facfe',
+                '#00f2fe'
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Gráfico de Coletas por Dia (Linha)
+const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+new Chart(dailyCtx, {
+    type: 'line',
+    data: {
+        labels: dailyData.map(d => d.date),
+        datasets: [{
+            label: 'Coletas',
+            data: dailyData.map(d => d.count),
+            borderColor: '#667eea',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// Função para exportar dados
+function exportData(format) {
+    Swal.fire({
+        title: 'Exportando...',
+        text: `Preparando arquivo ${format.toUpperCase()}`,
+        icon: 'info',
+        timer: 2000,
+        showConfirmButton: false
+    });
+    
+    // Aqui você implementaria a lógica de exportação
+    setTimeout(() => {
+        Swal.fire({
+            title: 'Sucesso!',
+            text: `Arquivo ${format.toUpperCase()} exportado com sucesso`,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }, 2000);
+}
+
+// Aplicar filtros
+document.getElementById('filterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const filters = Object.fromEntries(formData);
+    
+    // Aqui você implementaria a lógica de filtros
+    Swal.fire({
+        title: 'Filtros Aplicados',
+        text: 'Os filtros foram aplicados com sucesso',
+        icon: 'success',
+        timer: 2000,
+        showConfirmButton: false
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Dashboard - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-tachometer-alt"></i>
+                Dashboard
+            </h1>
+            <div class="text-muted">
+                <i class="fas fa-calendar"></i>
+                {{ moment().format('DD/MM/YYYY HH:mm') if moment else 'Hoje' }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.total_projects }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-folder"></i>
+                    Projetos Ativos
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.total_collections }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-database"></i>
+                    Total de Coletas
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.recent_collections }}</div>
+                <div class="stats-label">
+                    <i class="fas fa-clock"></i>
+                    Coletas (24h)
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">0</div>
+                <div class="stats-label">
+                    <i class="fas fa-mouse-pointer"></i>
+                    Total de Cliques
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Ações Rápidas -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt"></i>
+                    Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <a href="{{ url_for('create_project') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i>
+                            Criar Projeto
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{{ url_for('links') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-link"></i>
+                            Gerenciar Links
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="#" class="btn btn-outline-success w-100">
+                            <i class="fas fa-download"></i>
+                            Exportar Dados
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="#" class="btn btn-outline-info w-100">
+                            <i class="fas fa-cog"></i>
+                            Configurações
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Status do Sistema -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-server"></i>
+                    Status do Sistema
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>API de Coleta</span>
+                    <span class="badge bg-success">
+                        <i class="fas fa-check"></i> Online
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Banco de Dados</span>
+                    <span class="badge bg-success">
+                        <i class="fas fa-check"></i> Conectado
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Notificações</span>
+                    <span class="badge bg-success">
+                        <i class="fas fa-check"></i> Ativo
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Limpeza Automática</span>
+                    <span class="badge bg-info">
+                        <i class="fas fa-clock"></i> Agendada
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Atividades Recentes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history"></i>
+                    Atividades Recentes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% if notifications %}
+                        {% for notification in notifications %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-{{ 'success' if notification.type == 'success' else 'danger' if notification.type == 'error' else 'warning' if notification.type == 'warning' else 'info' }}"></div>
+                            <div class="timeline-content">
+                                <h6>{{ notification.title }}</h6>
+                                <p class="text-muted mb-0">{{ notification.message }}</p>
+                                <small class="text-muted">{{ notification.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <h6>Sistema iniciado</h6>
+                            <p class="text-muted mb-0">PassLocation Admin Panel carregado com sucesso</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-primary"></div>
+                        <div class="timeline-content">
+                            <h6>Usuário logado</h6>
+                            <p class="text-muted mb-0">{{ user.name if user else 'Usuário' }} acessou o sistema</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-info"></div>
+                        <div class="timeline-content">
+                            <h6>Banco de dados</h6>
+                            <p class="text-muted mb-0">SQLite inicializado e conectado</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px #e2e8f0;
+}
+
+.timeline-content h6 {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.timeline-content p {
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}

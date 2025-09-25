@@ -1,0 +1,155 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Links - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-link"></i>
+                Gerenciar Links
+            </h1>
+            <a href="{{ url_for('create_project') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Novo Projeto
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if projects %}
+<div class="row">
+    {% for project in projects %}
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">{{ project.name }}</h5>
+                <span class="badge bg-{{ 'success' if project.is_active else 'secondary' }}">
+                    {{ 'Ativo' if project.is_active else 'Inativo' }}
+                </span>
+            </div>
+            
+            <div class="card-body">
+                <p class="text-muted mb-3">{{ project.description or 'Sem descrição' }}</p>
+                
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Link de Coleta:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" 
+                               value="{{ request.url_root }}link/{{ project.link_token }}" 
+                               readonly>
+                        <button class="btn btn-outline-secondary" type="button" 
+                                onclick="copyToClipboard('{{ request.url_root }}link/{{ project.link_token }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row text-center mb-3">
+                    <div class="col-4">
+                        <h6 class="text-primary mb-1">0</h6>
+                        <small class="text-muted">Coletas</small>
+                    </div>
+                    <div class="col-4">
+                        <h6 class="text-success mb-1">0</h6>
+                        <small class="text-muted">Cliques</small>
+                    </div>
+                    <div class="col-4">
+                        <h6 class="text-info mb-1">{{ project.created_at.strftime('%d/%m') }}</h6>
+                        <small class="text-muted">Criado</small>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ request.url_root }}link/{{ project.link_token }}" 
+                       target="_blank" class="btn btn-primary btn-sm">
+                        <i class="fas fa-external-link-alt"></i> Testar Link
+                    </a>
+                    <button class="btn btn-outline-secondary btn-sm" 
+                            onclick="copyToClipboard('{{ request.url_root }}link/{{ project.link_token }}')">
+                        <i class="fas fa-copy"></i> Copiar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Estado Vazio -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-link fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted mb-3">Nenhum link encontrado</h4>
+                <p class="text-muted mb-4">
+                    Crie um projeto para gerar links de coleta de dados
+                </p>
+                <a href="{{ url_for('create_project') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus"></i>
+                    Criar Primeiro Projeto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Instruções de Uso -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Como Usar os Links
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-copy fa-2x text-primary mb-2"></i>
+                            <h6>1. Copie o Link</h6>
+                            <p class="text-muted small">Copie o link gerado para seu projeto</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-share fa-2x text-success mb-2"></i>
+                            <h6>2. Compartilhe</h6>
+                            <p class="text-muted small">Envie o link para os usuários finais</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-database fa-2x text-info mb-2"></i>
+                            <h6>3. Monitore</h6>
+                            <p class="text-muted small">Acompanhe as coletas no dashboard</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Função para copiar link
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Copiado!',
+            text: 'Link copiado para a área de transferência',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    });
+}
+</script>
+{% endblock %}

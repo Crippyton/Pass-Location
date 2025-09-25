@@ -1,0 +1,486 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Configurações - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-cog"></i>
+                Configurações do Sistema
+            </h1>
+            <button class="btn btn-primary" onclick="saveAllSettings()">
+                <i class="fas fa-save"></i>
+                Salvar Todas as Configurações
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Configurações Gerais -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-sliders-h"></i>
+                    Configurações Gerais
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="generalSettings">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Sistema</label>
+                        <input type="text" class="form-control" name="system_name" value="PassLocation Admin">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Descrição do Sistema</label>
+                        <textarea class="form-control" name="system_description" rows="3">Sistema administrativo para coleta de dados de localização</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">URL Base</label>
+                        <input type="url" class="form-control" name="base_url" value="http://localhost:5000">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Fuso Horário</label>
+                        <select class="form-select" name="timezone">
+                            <option value="America/Sao_Paulo" selected>America/Sao_Paulo (Brasil)</option>
+                            <option value="UTC">UTC</option>
+                            <option value="America/New_York">America/New_York</option>
+                            <option value="Europe/London">Europe/London</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Idioma Padrão</label>
+                        <select class="form-select" name="language">
+                            <option value="pt-BR" selected>Português (Brasil)</option>
+                            <option value="en-US">English (US)</option>
+                            <option value="es-ES">Español</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Configurações de Coleta -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Configurações de Coleta
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="collectionSettings">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="auto_location" checked>
+                            <label class="form-check-label">Coleta Automática de Localização</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="auto_photo" checked>
+                            <label class="form-check-label">Captura Automática de Foto</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="auto_email" checked>
+                            <label class="form-check-label">Envio Automático de E-mail</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Precisão Mínima (metros)</label>
+                        <input type="number" class="form-control" name="min_accuracy" value="100" min="1" max="1000">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Timeout de Localização (segundos)</label>
+                        <input type="number" class="form-control" name="location_timeout" value="30" min="5" max="120">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Retenção de Dados (dias)</label>
+                        <input type="number" class="form-control" name="data_retention" value="30" min="1" max="365">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Configurações de E-mail -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-envelope"></i>
+                    Configurações de E-mail
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="emailSettings">
+                    <div class="mb-3">
+                        <label class="form-label">Servidor SMTP</label>
+                        <input type="text" class="form-control" name="smtp_server" value="smtp.gmail.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Porta SMTP</label>
+                        <input type="number" class="form-control" name="smtp_port" value="587">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">E-mail de Envio</label>
+                        <input type="email" class="form-control" name="sender_email" value="washingtonrocha.dev@gmail.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Senha do E-mail</label>
+                        <input type="password" class="form-control" name="sender_password" placeholder="Digite a senha">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">E-mail de Destino</label>
+                        <input type="email" class="form-control" name="recipient_email" value="washingtonrocha.dev@gmail.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="use_tls" checked>
+                            <label class="form-check-label">Usar TLS</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Configurações de Notificações -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bell"></i>
+                    Configurações de Notificações
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="notificationSettings">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="notify_new_collection" checked>
+                            <label class="form-check-label">Notificar Nova Coleta</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="notify_new_user" checked>
+                            <label class="form-check-label">Notificar Novo Usuário</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="notify_new_project" checked>
+                            <label class="form-check-label">Notificar Novo Projeto</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="notify_system_errors" checked>
+                            <label class="form-check-label">Notificar Erros do Sistema</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Intervalo de Verificação (segundos)</label>
+                        <input type="number" class="form-control" name="check_interval" value="30" min="10" max="300">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Máximo de Notificações por Página</label>
+                        <input type="number" class="form-control" name="max_notifications" value="50" min="10" max="200">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Configurações de Segurança -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt"></i>
+                    Configurações de Segurança
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="securitySettings">
+                    <div class="mb-3">
+                        <label class="form-label">Tempo de Sessão (minutos)</label>
+                        <input type="number" class="form-control" name="session_timeout" value="60" min="5" max="480">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Máximo de Tentativas de Login</label>
+                        <input type="number" class="form-control" name="max_login_attempts" value="5" min="3" max="10">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tempo de Bloqueio (minutos)</label>
+                        <input type="number" class="form-control" name="lockout_time" value="15" min="5" max="60">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="require_https" checked>
+                            <label class="form-check-label">Exigir HTTPS em Produção</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="log_activity" checked>
+                            <label class="form-check-label">Registrar Atividades</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Configurações de Backup -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-database"></i>
+                    Configurações de Backup
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="backupSettings">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="auto_backup" checked>
+                            <label class="form-check-label">Backup Automático</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Frequência do Backup</label>
+                        <select class="form-select" name="backup_frequency">
+                            <option value="daily" selected>Diário</option>
+                            <option value="weekly">Semanal</option>
+                            <option value="monthly">Mensal</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Horário do Backup</label>
+                        <input type="time" class="form-control" name="backup_time" value="02:00">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Número de Backups a Manter</label>
+                        <input type="number" class="form-control" name="backup_retention" value="7" min="1" max="30">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Diretório de Backup</label>
+                        <input type="text" class="form-control" name="backup_directory" value="./backups">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="createBackup()">
+                            <i class="fas fa-download"></i> Criar Backup Agora
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="restoreBackup()">
+                            <i class="fas fa-upload"></i> Restaurar Backup
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Configurações Avançadas -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cogs"></i>
+                    Configurações Avançadas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Limpeza de Dados</h6>
+                        <p class="text-muted">Configurações para limpeza automática de dados antigos</p>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="auto_cleanup" checked>
+                                <label class="form-check-label">Limpeza Automática</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Idade dos Dados para Limpeza (dias)</label>
+                            <input type="number" class="form-control" name="cleanup_age" value="90" min="30" max="365">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6>Monitoramento</h6>
+                        <p class="text-muted">Configurações de monitoramento do sistema</p>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="monitor_performance" checked>
+                                <label class="form-check-label">Monitorar Performance</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="monitor_errors" checked>
+                                <label class="form-check-label">Monitorar Erros</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Função para salvar todas as configurações
+function saveAllSettings() {
+    const forms = ['generalSettings', 'collectionSettings', 'emailSettings', 'notificationSettings', 'securitySettings', 'backupSettings'];
+    const allSettings = {};
+    
+    forms.forEach(formId => {
+        const form = document.getElementById(formId);
+        const formData = new FormData(form);
+        const settings = Object.fromEntries(formData);
+        Object.assign(allSettings, settings);
+    });
+    
+    // Adicionar configurações avançadas
+    allSettings.auto_cleanup = document.querySelector('input[name="auto_cleanup"]').checked;
+    allSettings.cleanup_age = document.querySelector('input[name="cleanup_age"]').value;
+    allSettings.monitor_performance = document.querySelector('input[name="monitor_performance"]').checked;
+    allSettings.monitor_errors = document.querySelector('input[name="monitor_errors"]').checked;
+    
+    // Enviar para o servidor
+    fetch('/settings/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(allSettings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire({
+                title: 'Sucesso!',
+                text: 'Configurações salvas com sucesso',
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } else {
+            Swal.fire({
+                title: 'Erro!',
+                text: 'Erro ao salvar configurações',
+                icon: 'error'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        Swal.fire({
+            title: 'Erro!',
+            text: 'Erro ao salvar configurações',
+            icon: 'error'
+        });
+    });
+}
+
+// Função para criar backup
+function createBackup() {
+    Swal.fire({
+        title: 'Criando Backup...',
+        text: 'Por favor, aguarde enquanto o backup é criado',
+        icon: 'info',
+        timer: 3000,
+        showConfirmButton: false
+    });
+    
+    // Simular criação de backup
+    setTimeout(() => {
+        Swal.fire({
+            title: 'Backup Criado!',
+            text: 'Backup criado com sucesso',
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }, 3000);
+}
+
+// Função para restaurar backup
+function restoreBackup() {
+    Swal.fire({
+        title: 'Restaurar Backup',
+        text: 'Esta ação irá substituir todos os dados atuais. Tem certeza?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sim, restaurar!',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Backup Restaurado!',
+                text: 'Backup restaurado com sucesso',
+                icon: 'success'
+            });
+        }
+    });
+}
+
+// Carregar configurações ao inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    // Aqui você carregaria as configurações do servidor
+    console.log('Configurações carregadas');
+});
+</script>
+{% endblock %}

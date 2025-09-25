@@ -1,0 +1,358 @@
+{% extends "base_simple.html" %}
+
+{% block title %}{{ project.name }} - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-folder-open"></i>
+                {{ project.name }}
+            </h1>
+            <div class="btn-group">
+                <a href="{{ url_for('edit_project', project_id=project.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a href="{{ url_for('projects') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Informações do Projeto -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Informações do Projeto
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Nome do Projeto</label>
+                        <p class="form-control-plaintext">{{ project.name }}</p>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Status</label>
+                        <p>
+                            <span class="badge bg-{{ 'success' if project.is_active else 'secondary' }}">
+                                <i class="fas fa-{{ 'check' if project.is_active else 'pause' }}"></i>
+                                {{ 'Ativo' if project.is_active else 'Inativo' }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Descrição</label>
+                    <p class="form-control-plaintext">{{ project.description or 'Sem descrição' }}</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Data de Criação</label>
+                        <p class="form-control-plaintext">
+                            <i class="fas fa-calendar"></i>
+                            {{ project.created_at.strftime('%d/%m/%Y às %H:%M') }}
+                        </p>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Token do Link</label>
+                        <p class="form-control-plaintext">
+                            <code>{{ project.link_token }}</code>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Link do Projeto</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" 
+                               value="{{ request.url_root }}link/{{ project.link_token }}" 
+                               readonly>
+                        <button class="btn btn-outline-secondary" type="button" 
+                                onclick="copyToClipboard('{{ request.url_root }}link/{{ project.link_token }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ request.url_root }}link/{{ project.link_token }}" 
+                       target="_blank" class="btn btn-primary">
+                        <i class="fas fa-external-link-alt"></i> Testar Link
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="duplicateProject({{ project.id }}, '{{ project.name }}')">
+                        <i class="fas fa-copy"></i> Duplicar Projeto
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="deleteProject({{ project.id }}, '{{ project.name }}')">
+                        <i class="fas fa-trash"></i> Excluir Projeto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estatísticas -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-bar"></i>
+                    Estatísticas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="border-end">
+                            <h4 class="text-primary mb-1">{{ collections|length }}</h4>
+                            <small class="text-muted">Total de Coletas</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <h4 class="text-success mb-1">{{ collections|length }}</h4>
+                        <small class="text-muted">Coletas Registradas</small>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6>Última Coleta</h6>
+                    {% if collections %}
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-clock"></i>
+                            {{ collections[0].collected_at.strftime('%d/%m/%Y às %H:%M') }}
+                        </p>
+                    {% else %}
+                        <p class="text-muted mb-0">Nenhuma coleta ainda</p>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Status do Projeto</h6>
+                    <p class="mb-0">
+                        {% if project.is_active %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check"></i> Coletando Dados
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-pause"></i> Pausado
+                            </span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Coletas Recentes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-database"></i>
+                    Coletas Recentes ({{ collections|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if collections %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>IP</th>
+                                <th>Dispositivo</th>
+                                <th>Localização</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for collection in collections %}
+                            <tr>
+                                <td>
+                                    <small>
+                                        {{ collection.collected_at.strftime('%d/%m/%Y') }}<br>
+                                        {{ collection.collected_at.strftime('%H:%M:%S') }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <code>{{ collection.ip_address or 'N/A' }}</code>
+                                </td>
+                                <td>
+                                    <small>{{ collection.user_agent[:50] + '...' if collection.user_agent and collection.user_agent|length > 50 else collection.user_agent or 'N/A' }}</small>
+                                </td>
+                                <td>
+                                    {% if collection.data %}
+                                        <small>
+                                            {% set data = collection.data|from_json %}
+                                            {% if data.latitude and data.longitude %}
+                                                {{ data.latitude }}, {{ data.longitude }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </small>
+                                    {% else %}
+                                        <small>N/A</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewCollection({{ collection.id }})">
+                                        <i class="fas fa-eye"></i> Ver
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma coleta encontrada</h5>
+                    <p class="text-muted">As coletas aparecerão aqui quando alguém acessar o link do projeto</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Função para copiar link
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Copiado!',
+            text: 'Link copiado para a área de transferência',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    });
+}
+
+// Função para excluir projeto
+function deleteProject(projectId, projectName) {
+    Swal.fire({
+        title: 'Tem certeza?',
+        text: `Deseja realmente excluir o projeto "${projectName}"? Esta ação não pode ser desfeita!`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sim, excluir!',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/projects/${projectId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Excluído!',
+                        text: 'Projeto excluído com sucesso',
+                        icon: 'success'
+                    }).then(() => {
+                        window.location.href = '{{ url_for("projects") }}';
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'Erro ao excluir projeto',
+                        icon: 'error'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao excluir projeto',
+                    icon: 'error'
+                });
+            });
+        }
+    });
+}
+
+// Função para duplicar projeto
+function duplicateProject(projectId, projectName) {
+    Swal.fire({
+        title: 'Duplicar Projeto',
+        text: `Deseja duplicar o projeto "${projectName}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sim, duplicar!',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/projects/${projectId}/duplicate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Duplicado!',
+                        text: 'Projeto duplicado com sucesso',
+                        icon: 'success'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'Erro ao duplicar projeto',
+                        icon: 'error'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao duplicar projeto',
+                    icon: 'error'
+                });
+            });
+        }
+    });
+}
+
+// Função para visualizar coleta
+function viewCollection(collectionId) {
+    Swal.fire({
+        title: 'Detalhes da Coleta',
+        text: `Visualizando coleta ID: ${collectionId}`,
+        icon: 'info',
+        confirmButtonText: 'OK'
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,316 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Criar Usuário - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-user-plus"></i>
+                Criar Novo Usuário
+            </h1>
+            <a href="{{ url_for('users') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Informações do Usuário
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="createUserForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-user"></i> Nome Completo *
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   placeholder="Ex: João Silva" required>
+                            <div class="form-text">Nome completo do usuário</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> E-mail *
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="Ex: joao@exemplo.com" required>
+                            <div class="form-text">E-mail único para login</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock"></i> Senha *
+                            </label>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Mínimo 6 caracteres" required minlength="6">
+                            <div class="form-text">Senha para acesso ao sistema</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">
+                                <i class="fas fa-lock"></i> Confirmar Senha *
+                            </label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                   placeholder="Digite a senha novamente" required>
+                            <div class="form-text">Confirme a senha digitada</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">
+                                <i class="fas fa-user-tag"></i> Função *
+                            </label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="">Selecione uma função</option>
+                                <option value="admin">Administrador</option>
+                                <option value="service">Serviço</option>
+                            </select>
+                            <div class="form-text">Função do usuário no sistema</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label">
+                                <i class="fas fa-toggle-on"></i> Status
+                            </label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="active" selected>Ativo</option>
+                                <option value="inactive">Inativo</option>
+                            </select>
+                            <div class="form-text">Status inicial do usuário</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">
+                            <i class="fas fa-sticky-note"></i> Observações
+                        </label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                  placeholder="Observações sobre o usuário (opcional)"></textarea>
+                        <div class="form-text">Informações adicionais sobre o usuário</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('users') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Criar Usuário
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Informações sobre Funções -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Sobre as Funções
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-danger">
+                        <i class="fas fa-crown"></i> Administrador
+                    </h6>
+                    <ul class="list-unstyled small text-muted">
+                        <li>• Acesso total ao sistema</li>
+                        <li>• Gerenciar usuários</li>
+                        <li>• Configurações do sistema</li>
+                        <li>• Relatórios completos</li>
+                        <li>• Backup e restauração</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="text-primary">
+                        <i class="fas fa-user"></i> Serviço
+                    </h6>
+                    <ul class="list-unstyled small text-muted">
+                        <li>• Acesso limitado</li>
+                        <li>• Gerenciar projetos</li>
+                        <li>• Visualizar coletas</li>
+                        <li>• Relatórios básicos</li>
+                        <li>• Configurações pessoais</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dicas de Segurança -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt"></i>
+                    Dicas de Segurança
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb"></i> Senha Segura</h6>
+                    <p class="mb-0 small">
+                        Use uma senha com pelo menos 8 caracteres, incluindo letras maiúsculas, 
+                        minúsculas, números e símbolos.
+                    </p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> Importante</h6>
+                    <p class="mb-0 small">
+                        O usuário receberá as credenciais por e-mail. Certifique-se de que 
+                        o e-mail está correto.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Validação de Senha -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-check-circle"></i>
+                    Validação de Senha
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="passwordValidation">
+                    <div class="mb-2">
+                        <i class="fas fa-times text-danger" id="lengthCheck"></i>
+                        <span class="small">Mínimo 6 caracteres</span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-times text-danger" id="matchCheck"></i>
+                        <span class="small">Senhas coincidem</span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-times text-danger" id="strengthCheck"></i>
+                        <span class="small">Força da senha</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Validação de senha em tempo real
+document.getElementById('password').addEventListener('input', function() {
+    validatePassword();
+});
+
+document.getElementById('confirm_password').addEventListener('input', function() {
+    validatePassword();
+});
+
+function validatePassword() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    
+    // Verificar comprimento
+    const lengthCheck = document.getElementById('lengthCheck');
+    if (password.length >= 6) {
+        lengthCheck.className = 'fas fa-check text-success';
+    } else {
+        lengthCheck.className = 'fas fa-times text-danger';
+    }
+    
+    // Verificar se as senhas coincidem
+    const matchCheck = document.getElementById('matchCheck');
+    if (confirmPassword && password === confirmPassword) {
+        matchCheck.className = 'fas fa-check text-success';
+    } else {
+        matchCheck.className = 'fas fa-times text-danger';
+    }
+    
+    // Verificar força da senha
+    const strengthCheck = document.getElementById('strengthCheck');
+    const hasUpper = /[A-Z]/.test(password);
+    const hasLower = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    if (password.length >= 8 && hasUpper && hasLower && hasNumber && hasSpecial) {
+        strengthCheck.className = 'fas fa-check text-success';
+    } else {
+        strengthCheck.className = 'fas fa-times text-danger';
+    }
+}
+
+// Validação do formulário
+document.getElementById('createUserForm').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const role = document.getElementById('role').value;
+    
+    // Validações
+    if (!name.trim()) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Nome é obrigatório', 'error');
+        return;
+    }
+    
+    if (!email.trim()) {
+        e.preventDefault();
+        Swal.fire('Erro', 'E-mail é obrigatório', 'error');
+        return;
+    }
+    
+    if (!role) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Função é obrigatória', 'error');
+        return;
+    }
+    
+    if (password.length < 6) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Senha deve ter pelo menos 6 caracteres', 'error');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Senhas não coincidem', 'error');
+        return;
+    }
+    
+    // Mostrar loading
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criando...';
+    submitBtn.disabled = true;
+});
+
+// Validação de e-mail em tempo real
+document.getElementById('email').addEventListener('blur', function() {
+    const email = this.value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (email && !emailRegex.test(email)) {
+        this.classList.add('is-invalid');
+        Swal.fire('Aviso', 'Formato de e-mail inválido', 'warning');
+    } else {
+        this.classList.remove('is-invalid');
+    }
+});
+</script>
+{% endblock %}

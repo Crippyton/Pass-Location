@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}Criar Projeto - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-plus"></i>
+                Criar Novo Projeto
+            </h1>
+            <a href="{{ url_for('projects') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Informações do Projeto
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="projectForm">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-tag"></i> Nome do Projeto *
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   placeholder="Ex: Landing Page da Empresa" required>
+                            <div class="form-text">Escolha um nome descritivo para seu projeto</div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="custom_domain" class="form-label">
+                                <i class="fas fa-globe"></i> Domínio Personalizado
+                            </label>
+                            <input type="text" class="form-control" id="custom_domain" name="custom_domain" 
+                                   placeholder="meusite.com">
+                            <div class="form-text">Opcional - para links personalizados</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-align-left"></i> Descrição
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="4" 
+                                  placeholder="Descreva o propósito deste projeto..."></textarea>
+                        <div class="form-text">Uma descrição detalhada ajuda na organização</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="fas fa-upload"></i> Arquivos do Projeto
+                        </label>
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <h5>Arraste e solte seus arquivos aqui</h5>
+                                <p class="text-muted">ou clique para selecionar</p>
+                                <input type="file" id="fileInput" multiple accept=".html,.css,.js,.png,.jpg,.jpeg,.gif,.svg" style="display: none;">
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-folder-open"></i> Selecionar Arquivos
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fileList" class="mt-3"></div>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle"></i>
+                            Formatos suportados: HTML, CSS, JS, PNG, JPG, GIF, SVG (máx. 16MB)
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                                <label class="form-check-label" for="is_active">
+                                    <i class="fas fa-toggle-on"></i> Projeto Ativo
+                                </label>
+                                <div class="form-text">Projetos inativos não coletam dados</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="auto_notify" name="auto_notify" checked>
+                                <label class="form-check-label" for="auto_notify">
+                                    <i class="fas fa-bell"></i> Notificações Automáticas
+                                </label>
+                                <div class="form-text">Receber notificações quando dados forem coletados</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('projects') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Criar Projeto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Preview do Link -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-link"></i> Preview do Link
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="link-preview">
+                    <div class="link-token" id="linkPreview">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Gerando link...
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary mt-2" id="copyLinkBtn" disabled>
+                        <i class="fas fa-copy"></i> Copiar Link
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <h6>Funcionalidades Incluídas:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Coleta de localização GPS</li>
+                        <li><i class="fas fa-check text-success"></i> Informações do dispositivo</li>
+                        <li><i class="fas fa-check text-success"></i> Captura de foto automática</li>
+                        <li><i class="fas fa-check text-success"></i> Envio automático de dados</li>
+                        <li><i class="fas fa-check text-success"></i> Tracking de cliques</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dicas -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lightbulb"></i> Dicas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle"></i> Como Funciona</h6>
+                    <p class="mb-0 small">
+                        Após criar o projeto, um link único será gerado. Quando alguém acessar este link, 
+                        o sistema automaticamente coletará informações de localização e dispositivo.
+                    </p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> Importante</h6>
+                    <p class="mb-0 small">
+                        Certifique-se de que o usuário final tenha permitido o acesso à localização e câmera 
+                        no navegador para uma coleta completa de dados.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Variáveis globais
+let uploadedFiles = [];
+let generatedLink = '';
+
+// Upload de arquivos
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+
+// Event listeners para upload
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+    Array.from(files).forEach(file => {
+        if (validateFile(file)) {
+            uploadedFiles.push(file);
+            displayFile(file);
+        }
+    });
+    updateLinkPreview();
+}
+
+function validateFile(file) {
+    const allowedTypes = ['text/html', 'text/css', 'application/javascript', 'image/png', 'image/jpeg', 'image/gif', 'image/svg+xml'];
+    const maxSize = 16 * 1024 * 1024; // 16MB
+    
+    if (!allowedTypes.includes(file.type)) {
+        Swal.fire('Erro', 'Tipo de arquivo não suportado: ' + file.type, 'error');
+        return false;
+    }
+    
+    if (file.size > maxSize) {
+        Swal.fire('Erro', 'Arquivo muito grande: ' + (file.size / 1024 / 1024).toFixed(2) + 'MB', 'error');
+        return false;
+    }
+    
+    return true;
+}
+
+function displayFile(file) {
+    const fileItem = document.createElement('div');
+    fileItem.className = 'file-item d-flex justify-content-between align-items-center p-2 border rounded mb-2';
+    fileItem.innerHTML = `
+        <div>
+            <i class="fas fa-file"></i>
+            <span class="ms-2">${file.name}</span>
+            <small class="text-muted ms-2">(${(file.size / 1024).toFixed(1)} KB)</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFile('${file.name}')">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    fileList.appendChild(fileItem);
+}
+
+function removeFile(fileName) {
+    uploadedFiles = uploadedFiles.filter(file => file.name !== fileName);
+    updateFileList();
+    updateLinkPreview();
+}
+
+function updateFileList() {
+    fileList.innerHTML = '';
+    uploadedFiles.forEach(file => displayFile(file));
+}
+
+function updateLinkPreview() {
+    const linkPreview = document.getElementById('linkPreview');
+    const copyBtn = document.getElementById('copyLinkBtn');
+    
+    if (uploadedFiles.length > 0) {
+        // Simular geração de link
+        const token = Math.random().toString(36).substring(2, 15);
+        generatedLink = `${window.location.origin}/link/${token}`;
+        
+        linkPreview.innerHTML = `
+            <i class="fas fa-link"></i>
+            ${generatedLink}
+        `;
+        copyBtn.disabled = false;
+    } else {
+        linkPreview.innerHTML = `
+            <i class="fas fa-info-circle"></i>
+            Adicione arquivos para gerar o link
+        `;
+        copyBtn.disabled = true;
+    }
+}
+
+// Copiar link
+document.getElementById('copyLinkBtn').addEventListener('click', () => {
+    if (generatedLink) {
+        copyToClipboard(generatedLink);
+    }
+});
+
+// Validação do formulário
+document.getElementById('projectForm').addEventListener('submit', function(e) {
+    const name = document.getElementById('name').value.trim();
+    
+    if (!name) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Por favor, preencha o nome do projeto', 'error');
+        return;
+    }
+    
+    if (uploadedFiles.length === 0) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Por favor, adicione pelo menos um arquivo', 'error');
+        return;
+    }
+    
+    // Mostrar loading
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criando...';
+    submitBtn.disabled = true;
+});
+
+// Estilos para upload area
+const style = document.createElement('style');
+style.textContent = `
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 12px;
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .upload-area:hover,
+    .upload-area.dragover {
+        border-color: #667eea;
+        background-color: rgba(102, 126, 234, 0.05);
+    }
+    
+    .file-item {
+        background-color: #f8f9fa;
+    }
+    
+    .file-item:hover {
+        background-color: #e9ecef;
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

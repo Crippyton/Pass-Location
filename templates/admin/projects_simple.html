@@ -1,0 +1,249 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Projetos - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-folder"></i>
+                Meus Projetos
+            </h1>
+            <a href="{{ url_for('create_project') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Novo Projeto
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if projects %}
+<div class="row">
+    {% for project in projects %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">{{ project.name }}</h5>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="true">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" style="z-index: 1050;">
+                                    <li><a class="dropdown-item" href="{{ url_for('view_project', project_id=project.id) }}">
+                                        <i class="fas fa-eye"></i> Ver Detalhes
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('edit_project', project_id=project.id) }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="duplicateProject({{ project.id }}, '{{ project.name }}')">
+                                        <i class="fas fa-copy"></i> Duplicar
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="deleteProject({{ project.id }}, '{{ project.name }}')">
+                                        <i class="fas fa-trash"></i> Excluir
+                                    </a></li>
+                                </ul>
+                            </div>
+            </div>
+            
+            <div class="card-body">
+                <p class="card-text text-muted mb-3">
+                    {{ project.description or 'Sem descrição' }}
+                </p>
+                
+                <div class="row text-center mb-3">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h6 class="text-primary mb-1">0</h6>
+                            <small class="text-muted">Coletas</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-success mb-1">0</h6>
+                        <small class="text-muted">Cliques</small>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Link do Projeto:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm" 
+                               value="{{ request.url_root }}link/{{ project.link_token }}" 
+                               readonly>
+                        <button class="btn btn-outline-secondary btn-sm" type="button" 
+                                onclick="copyToClipboard('{{ request.url_root }}link/{{ project.link_token }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-{{ 'success' if project.is_active else 'secondary' }}">
+                        <i class="fas fa-{{ 'check' if project.is_active else 'pause' }}"></i>
+                        {{ 'Ativo' if project.is_active else 'Inativo' }}
+                    </span>
+                    <small class="text-muted">
+                        <i class="fas fa-calendar"></i>
+                        {{ project.created_at.strftime('%d/%m/%Y') }}
+                    </small>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent">
+                <div class="row">
+                    <div class="col-6">
+                        <a href="{{ url_for('view_project', project_id=project.id) }}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-eye"></i> Ver
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ request.url_root }}link/{{ project.link_token }}" 
+                           target="_blank" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-external-link-alt"></i> Testar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Estado Vazio -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-folder-open fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted mb-3">Nenhum projeto encontrado</h4>
+                <p class="text-muted mb-4">
+                    Crie seu primeiro projeto para começar a coletar dados de localização
+                </p>
+                <a href="{{ url_for('create_project') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus"></i>
+                    Criar Primeiro Projeto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Função para excluir projeto
+function deleteProject(projectId, projectName) {
+    Swal.fire({
+        title: 'Tem certeza?',
+        text: `Deseja realmente excluir o projeto "${projectName}"? Esta ação não pode ser desfeita!`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sim, excluir!',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Enviar requisição de exclusão
+            fetch(`/projects/${projectId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Excluído!',
+                        text: 'Projeto excluído com sucesso',
+                        icon: 'success'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'Erro ao excluir projeto',
+                        icon: 'error'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao excluir projeto',
+                    icon: 'error'
+                });
+            });
+        }
+    });
+}
+
+// Função para duplicar projeto
+function duplicateProject(projectId, projectName) {
+    Swal.fire({
+        title: 'Duplicar Projeto',
+        text: `Deseja duplicar o projeto "${projectName}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sim, duplicar!',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Enviar requisição de duplicação
+            fetch(`/projects/${projectId}/duplicate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Duplicado!',
+                        text: 'Projeto duplicado com sucesso',
+                        icon: 'success'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'Erro ao duplicar projeto',
+                        icon: 'error'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao duplicar projeto',
+                    icon: 'error'
+                });
+            });
+        }
+    });
+}
+
+// Função para copiar link
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Copiado!',
+            text: 'Link copiado para a área de transferência',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    });
+}
+</script>
+{% endblock %}

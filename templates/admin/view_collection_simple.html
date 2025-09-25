@@ -1,0 +1,591 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Coleta {{ collection.id }} - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-database"></i>
+                Detalhes da Coleta #{{ collection.id }}
+            </h1>
+            <div class="btn-group">
+                <a href="{{ url_for('view_project', project_id=project.id) }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar ao Projeto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Informações Básicas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label fw-bold">ID da Coleta</label>
+                        <p class="form-control-plaintext">{{ collection.id }}</p>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label fw-bold">Projeto</label>
+                        <p class="form-control-plaintext">{{ project.name }}</p>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label fw-bold">Data/Hora</label>
+                        <p class="form-control-plaintext">
+                            <i class="fas fa-calendar"></i>
+                            {{ collection.collected_at.strftime('%d/%m/%Y às %H:%M:%S') }}
+                        </p>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label fw-bold">IP Address</label>
+                        <p class="form-control-plaintext">
+                            <code>{{ collection.ip_address or 'N/A' }}</code>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-bold">User Agent</label>
+                        <p class="form-control-plaintext">
+                            <small>{{ collection.user_agent or 'N/A' }}</small>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-bold">Referrer</label>
+                        <p class="form-control-plaintext">
+                            <small>{{ collection.referrer or 'N/A' }}</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if collection.data %}
+    {% set data = collection.data|from_json %}
+    
+    <!-- Informações de Localização -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-map-marker-alt"></i>
+                        🌍 Informações de Localização
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Latitude</label>
+                            <p class="form-control-plaintext">
+                                <code>{{ data.latitude or 'N/A' }}</code>
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Longitude</label>
+                            <p class="form-control-plaintext">
+                                <code>{{ data.longitude or 'N/A' }}</code>
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Precisão</label>
+                            <p class="form-control-plaintext">
+                                {{ data.accuracy or 'N/A' }} metros
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Qualidade</label>
+                            <p class="form-control-plaintext">
+                                {% if data.accuracy %}
+                                    {% if data.accuracy|float <= 10 %}
+                                        <span class="badge bg-success">👍 Excelente</span>
+                                    {% elif data.accuracy|float <= 50 %}
+                                        <span class="badge bg-primary">👍 Boa</span>
+                                    {% elif data.accuracy|float <= 100 %}
+                                        <span class="badge bg-warning">👌 Razoável</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">⚠️ Baixa</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Altitude</label>
+                            <p class="form-control-plaintext">{{ data.altitude or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Direção</label>
+                            <p class="form-control-plaintext">{{ data.heading or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Velocidade</label>
+                            <p class="form-control-plaintext">{{ data.speed or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Método</label>
+                            <p class="form-control-plaintext">
+                                {% if data.locationMethod %}
+                                    {{ data.locationMethod }}
+                                {% else %}
+                                    📡 GPS + WiFi
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Links do Google Maps -->
+                    {% if data.latitude and data.longitude %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6>Links de Localização</h6>
+                            <div class="d-flex gap-2">
+                                <a href="https://maps.google.com/?q={{ data.latitude }},{{ data.longitude }}" 
+                                   target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-map"></i> Google Maps
+                                </a>
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ data.latitude }},{{ data.longitude }}" 
+                                   target="_blank" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-location-arrow"></i> Google Maps (API)
+                                </a>
+                                {% if data.plusCodeShortUrl %}
+                                <a href="{{ data.plusCodeShortUrl }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-external-link-alt"></i> Plus Code
+                                </a>
+                                {% elif data.plusCode %}
+                                <a href="https://plus.codes/{{ data.plusCode }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-external-link-alt"></i> {{ data.plusCode }}
+                                </a>
+                                {% else %}
+                                <button class="btn btn-outline-info btn-sm" onclick="generatePlusCode({{ data.latitude }}, {{ data.longitude }})">
+                                    <i class="fas fa-qrcode"></i> Gerar Plus Code
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Informações do Dispositivo -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-laptop"></i>
+                        💻 Informações do Dispositivo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">IP Público</label>
+                            <p class="form-control-plaintext">
+                                <code>{{ data.publicIp or collection.ip_address or 'N/A' }}</code>
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Sistema Operacional</label>
+                            <p class="form-control-plaintext">{{ data.operatingSystem or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Navegador</label>
+                            <p class="form-control-plaintext">{{ data.browser or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Versão</label>
+                            <p class="form-control-plaintext">{{ data.browserVersion or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Idioma</label>
+                            <p class="form-control-plaintext">{{ data.language or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Fuso Horário</label>
+                            <p class="form-control-plaintext">{{ data.timezone or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Resolução</label>
+                            <p class="form-control-plaintext">{{ data.screenResolution or 'N/A' }}</p>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label fw-bold">Timestamp</label>
+                            <p class="form-control-plaintext">{{ data.timestamp or collection.collected_at.strftime('%d/%m/%Y %H:%M:%S') }}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Informações Avançadas de Rede -->
+                    {% if data.networkType or data.networkSpeed %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6 class="text-warning mb-3">
+                                <i class="fas fa-wifi"></i>
+                                🌐 Informações de Rede
+                            </h6>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Tipo de Conexão</label>
+                            <p class="form-control-plaintext">{{ data.networkType or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Velocidade</label>
+                            <p class="form-control-plaintext">{{ data.networkSpeed or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Tipo Efetivo</label>
+                            <p class="form-control-plaintext">{{ data.effectiveType or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Status Online</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.isOnline else 'danger' }}">
+                                    {{ 'Online' if data.isOnline else 'Offline' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Informações Avançadas do Sistema -->
+                    {% if data.hardwareConcurrency or data.deviceMemory %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6 class="text-dark mb-3">
+                                <i class="fas fa-microchip"></i>
+                                💻 Informações Avançadas do Sistema
+                            </h6>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Núcleos CPU</label>
+                            <p class="form-control-plaintext">{{ data.hardwareConcurrency or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Memória</label>
+                            <p class="form-control-plaintext">{{ data.deviceMemory or 'N/A' }} GB</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Pontos Touch</label>
+                            <p class="form-control-plaintext">{{ data.maxTouchPoints or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Bateria</label>
+                            <p class="form-control-plaintext">
+                                {% if data.batteryLevel != 'unknown' %}
+                                    {{ (data.batteryLevel * 100)|round }}% 
+                                    {% if data.batteryCharging %}🔋{% endif %}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Profundidade de Cor</label>
+                            <p class="form-control-plaintext">{{ data.screenColorDepth or 'N/A' }} bits</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Viewport</label>
+                            <p class="form-control-plaintext">{{ data.viewportWidth or 'N/A' }} x {{ data.viewportHeight or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Cookies</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.cookieEnabled else 'danger' }}">
+                                    {{ 'Habilitados' if data.cookieEnabled else 'Desabilitados' }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label fw-bold">Do Not Track</label>
+                            <p class="form-control-plaintext">{{ data.doNotTrack or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Informações de Suporte a APIs -->
+                    {% if data.geolocationSupported is defined %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6 class="text-info mb-3">
+                                <i class="fas fa-cogs"></i>
+                                ⚙️ Suporte a APIs
+                            </h6>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label fw-bold">Geolocalização</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.geolocationSupported else 'danger' }}">
+                                    <i class="fas fa-{{ 'check' if data.geolocationSupported else 'times' }}"></i>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label fw-bold">Câmera</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.mediaDevicesSupported else 'danger' }}">
+                                    <i class="fas fa-{{ 'check' if data.mediaDevicesSupported else 'times' }}"></i>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label fw-bold">Local Storage</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.localStorageSupported else 'danger' }}">
+                                    <i class="fas fa-{{ 'check' if data.localStorageSupported else 'times' }}"></i>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label fw-bold">WebSocket</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.webSocketSupported else 'danger' }}">
+                                    <i class="fas fa-{{ 'check' if data.webSocketSupported else 'times' }}"></i>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label fw-bold">WebRTC</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-{{ 'success' if data.webRTCSupported else 'danger' }}">
+                                    <i class="fas fa-{{ 'check' if data.webRTCSupported else 'times' }}"></i>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label fw-bold">Performance</label>
+                            <p class="form-control-plaintext">{{ data.performanceNow|round(2) or 'N/A' }}ms</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Informações de Coleta -->
+                    {% if data.collectionId or data.sessionId %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6 class="text-secondary mb-3">
+                                <i class="fas fa-database"></i>
+                                📊 Informações de Coleta
+                            </h6>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">ID da Coleta</label>
+                            <p class="form-control-plaintext"><code>{{ data.collectionId or 'N/A' }}</code></p>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">ID da Sessão</label>
+                            <p class="form-control-plaintext"><code>{{ data.sessionId or 'N/A' }}</code></p>
+                        </div>
+                        {% if data.collectionCount %}
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">Número da Coleta</label>
+                            <p class="form-control-plaintext">{{ data.collectionCount }}</p>
+                        </div>
+                        {% endif %}
+                        {% if data.previousCollectionTime %}
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">Última Coleta</label>
+                            <p class="form-control-plaintext">{{ data.previousCollectionTime }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Foto (se disponível) -->
+    {% if data.photo %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-camera"></i>
+                        📷 Foto Capturada
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="data:image/jpeg;base64,{{ data.photo }}" 
+                         class="img-fluid rounded shadow" 
+                         style="max-width: 600px; max-height: 400px;"
+                         alt="Foto capturada">
+                    <div class="mt-3">
+                        <button class="btn btn-outline-primary" onclick="downloadPhoto()">
+                            <i class="fas fa-download"></i> Baixar Foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Dados JSON Brutos -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-code"></i>
+                        📄 Dados JSON Brutos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto;"><code>{{ collection.data|safe }}</code></pre>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="copyJson()">
+                            <i class="fas fa-copy"></i> Copiar JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+{% else %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Dados não disponíveis:</strong> Esta coleta não possui dados JSON associados.
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+// Função para baixar foto
+function downloadPhoto() {
+    {% if collection.data %}
+        {% set data = collection.data|from_json %}
+        {% if data.photo %}
+    const link = document.createElement('a');
+    link.href = 'data:image/jpeg;base64,{{ data.photo }}';
+    link.download = 'coleta_{{ collection.id }}_foto.jpg';
+    link.click();
+        {% endif %}
+    {% endif %}
+}
+
+// Função para gerar Plus Code
+function generatePlusCode(lat, lng) {
+    if (!lat || !lng) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Erro!',
+            text: 'Coordenadas não disponíveis para gerar Plus Code',
+            timer: 3000,
+            showConfirmButton: false
+        });
+        return;
+    }
+    
+    // Usar a API do Google Plus Codes
+    const url = `https://plus.codes/api?address=${lat},${lng}`;
+    
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.plus_code && data.plus_code.global_code) {
+                const plusCode = data.plus_code.global_code;
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Plus Code Gerado!',
+                    html: `<strong>Plus Code:</strong><br><code>${plusCode}</code><br><br>
+                           <a href="https://plus.codes/${plusCode}" target="_blank" class="btn btn-primary">
+                               <i class="fas fa-external-link-alt"></i> Ver no Plus Codes
+                           </a>`,
+                    showConfirmButton: true,
+                    confirmButtonText: 'Copiar Plus Code'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        navigator.clipboard.writeText(plusCode).then(function() {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Copiado!',
+                                text: 'Plus Code copiado para a área de transferência',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                        });
+                    }
+                });
+            } else {
+                throw new Error('Plus Code não encontrado');
+            }
+        })
+        .catch(error => {
+            console.error('Erro ao gerar Plus Code:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro!',
+                text: 'Não foi possível gerar o Plus Code. Tente novamente.',
+                timer: 3000,
+                showConfirmButton: false
+            });
+        });
+}
+
+// Função para copiar JSON
+function copyJson() {
+    const jsonText = `{{ collection.data|safe }}`;
+    navigator.clipboard.writeText(jsonText).then(function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Copiado!',
+            text: 'JSON copiado para a área de transferência',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }).catch(function() {
+        Swal.fire({
+            icon: 'error',
+            title: 'Erro!',
+            text: 'Não foi possível copiar o JSON',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    });
+}
+</script>
+{% endblock %}

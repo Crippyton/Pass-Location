@@ -1,0 +1,671 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Aparência - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-palette"></i>
+                Configurações de Aparência
+            </h1>
+            <button class="btn btn-primary" onclick="saveAppearanceSettings()">
+                <i class="fas fa-save"></i>
+                Salvar Configurações
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Tema e Cores -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-paint-brush"></i>
+                    Tema e Cores
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="themeSettings">
+                    <div class="mb-4">
+                        <label class="form-label">Tema Principal</label>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="theme-option" data-theme="light">
+                                    <div class="theme-preview light-theme">
+                                        <div class="preview-header"></div>
+                                        <div class="preview-sidebar"></div>
+                                        <div class="preview-content"></div>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="theme" id="lightTheme" value="light" {% if appearance.theme != 'dark' %}checked{% endif %}>
+                                        <label class="form-check-label" for="lightTheme">
+                                            <i class="fas fa-sun"></i> Tema Claro
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="theme-option" data-theme="dark">
+                                    <div class="theme-preview dark-theme">
+                                        <div class="preview-header"></div>
+                                        <div class="preview-sidebar"></div>
+                                        <div class="preview-content"></div>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="theme" id="darkTheme" value="dark" {% if appearance.theme == 'dark' %}checked{% endif %}>
+                                        <label class="form-check-label" for="darkTheme">
+                                            <i class="fas fa-moon"></i> Tema Escuro
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Cor Primária</label>
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <div class="color-option" data-color="#667eea">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                                    <small>Padrão</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <div class="color-option" data-color="#4f46e5">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);"></div>
+                                    <small>Roxo</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <div class="color-option" data-color="#059669">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);"></div>
+                                    <small>Verde</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <div class="color-option" data-color="#dc2626">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);"></div>
+                                    <small>Vermelho</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <label class="form-label">Cor Personalizada</label>
+                            <input type="color" class="form-control form-control-color" id="customColor" name="primary_color" value="{{ appearance.primary_color or '#667eea' }}">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Layout e Componentes -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-th-large"></i>
+                    Layout e Componentes
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="layoutSettings">
+                    <div class="mb-3">
+                        <label class="form-label">Tamanho da Sidebar</label>
+                        <select class="form-select" name="sidebar_size">
+                            <option value="compact" {% if appearance.sidebar_size=='compact' %}selected{% endif %}>Compacta</option>
+                            <option value="normal" {% if appearance.sidebar_size in [None,'normal'] %}selected{% endif %}>Normal</option>
+                            <option value="wide" {% if appearance.sidebar_size=='wide' %}selected{% endif %}>Ampla</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Posição da Sidebar</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="sidebar_position" id="sidebarLeft" value="left" {% if appearance.sidebar_position!='right' %}checked{% endif %}>
+                            <label class="form-check-label" for="sidebarLeft">
+                                <i class="fas fa-align-left"></i> Esquerda
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="sidebar_position" id="sidebarRight" value="right" {% if appearance.sidebar_position=='right' %}checked{% endif %}>
+                            <label class="form-check-label" for="sidebarRight">
+                                <i class="fas fa-align-right"></i> Direita
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="sidebar_collapsible" {% if appearance.sidebar_collapsible in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Sidebar Retrátil</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="compact_mode" {% if appearance.compact_mode in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Modo Compacto</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="show_breadcrumbs" {% if appearance.show_breadcrumbs in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Mostrar Breadcrumbs</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Tipografia -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-font"></i>
+                    Tipografia
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="typographySettings">
+                    <div class="mb-3">
+                        <label class="form-label">Fonte Principal</label>
+                        <select class="form-select" name="font_family">
+                            <option value="Inter" {% if appearance.font_family in [None,'Inter'] %}selected{% endif %}>Inter (Padrão)</option>
+                            <option value="Roboto" {% if appearance.font_family=='Roboto' %}selected{% endif %}>Roboto</option>
+                            <option value="Open Sans" {% if appearance.font_family=='Open Sans' %}selected{% endif %}>Open Sans</option>
+                            <option value="Lato" {% if appearance.font_family=='Lato' %}selected{% endif %}>Lato</option>
+                            <option value="Poppins" {% if appearance.font_family=='Poppins' %}selected{% endif %}>Poppins</option>
+                            <option value="Montserrat" {% if appearance.font_family=='Montserrat' %}selected{% endif %}>Montserrat</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tamanho da Fonte</label>
+                        <select class="form-select" name="font_size">
+                            <option value="small" {% if appearance.font_size=='small' %}selected{% endif %}>Pequeno</option>
+                            <option value="medium" {% if appearance.font_size in [None,'medium'] %}selected{% endif %}>Médio</option>
+                            <option value="large" {% if appearance.font_size=='large' %}selected{% endif %}>Grande</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Peso da Fonte</label>
+                        <select class="form-select" name="font_weight">
+                            <option value="300" {% if appearance.font_weight=='300' %}selected{% endif %}>Leve</option>
+                            <option value="400" {% if appearance.font_weight in [None,'400'] %}selected{% endif %}>Normal</option>
+                            <option value="500" {% if appearance.font_weight=='500' %}selected{% endif %}>Médio</option>
+                            <option value="600" {% if appearance.font_weight=='600' %}selected{% endif %}>Semi-negrito</option>
+                            <option value="700" {% if appearance.font_weight=='700' %}selected{% endif %}>Negrito</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="font_smoothing" {% if appearance.font_smoothing in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Suavização de Fonte</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animações e Efeitos -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-magic"></i>
+                    Animações e Efeitos
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="animationSettings">
+                    <div class="mb-3">
+                        <label class="form-label">Velocidade das Animações</label>
+                        <select class="form-select" name="animation_speed">
+                            <option value="slow" {% if appearance.animation_speed=='slow' %}selected{% endif %}>Lenta</option>
+                            <option value="normal" {% if appearance.animation_speed in [None,'normal'] %}selected{% endif %}>Normal</option>
+                            <option value="fast" {% if appearance.animation_speed=='fast' %}selected{% endif %}>Rápida</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="hover_effects" {% if appearance.hover_effects in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Efeitos de Hover</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="page_transitions" {% if appearance.page_transitions in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Transições de Página</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="loading_animations" {% if appearance.loading_animations in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Animações de Carregamento</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="parallax_effects" {% if appearance.parallax_effects in [True,'on','true','1'] %}checked{% endif %}>
+                            <label class="form-check-label">Efeitos Parallax</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview em Tempo Real -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-eye"></i>
+                    Preview em Tempo Real
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="preview-container">
+                    <div class="preview-sidebar">
+                        <div class="preview-logo">PassLocation</div>
+                        <div class="preview-menu">
+                            <div class="preview-menu-item active">Dashboard</div>
+                            <div class="preview-menu-item">Projetos</div>
+                            <div class="preview-menu-item">Relatórios</div>
+                        </div>
+                    </div>
+                    <div class="preview-content">
+                        <div class="preview-header">
+                            <div class="preview-title">Dashboard</div>
+                            <div class="preview-actions">
+                                <div class="preview-btn">Notificações</div>
+                                <div class="preview-btn">Perfil</div>
+                            </div>
+                        </div>
+                        <div class="preview-cards">
+                            <div class="preview-card">Projetos: 5</div>
+                            <div class="preview-card">Coletas: 23</div>
+                            <div class="preview-card">Usuários: 2</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.theme-option {
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 10px;
+    transition: all 0.3s ease;
+}
+
+.theme-option:hover {
+    border-color: #667eea;
+}
+
+.theme-option.selected {
+    border-color: #667eea;
+    background-color: rgba(102, 126, 234, 0.1);
+}
+
+.theme-preview {
+    width: 100%;
+    height: 80px;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.light-theme {
+    background: #f8f9fa;
+}
+
+.dark-theme {
+    background: #2d3748;
+}
+
+.preview-header {
+    height: 20px;
+    background: #667eea;
+    margin-bottom: 2px;
+}
+
+.preview-sidebar {
+    width: 30%;
+    height: 100%;
+    background: #667eea;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.preview-content {
+    width: 70%;
+    height: 100%;
+    background: #ffffff;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+.dark-theme .preview-content {
+    background: #4a5568;
+}
+
+.color-option {
+    cursor: pointer;
+    text-align: center;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 10px;
+    transition: all 0.3s ease;
+}
+
+.color-option:hover {
+    border-color: #667eea;
+}
+
+.color-option.selected {
+    border-color: #667eea;
+    background-color: rgba(102, 126, 234, 0.1);
+}
+
+.color-preview {
+    width: 100%;
+    height: 40px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+}
+
+.preview-container {
+    display: flex;
+    height: 300px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.preview-sidebar {
+    width: 200px;
+    background: var(--primary-color, #667eea);
+    color: white;
+    padding: 20px;
+}
+
+.preview-logo {
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.preview-menu-item {
+    padding: 8px 0;
+    cursor: pointer;
+    border-radius: 4px;
+    padding-left: 10px;
+    margin-bottom: 5px;
+}
+
+.preview-menu-item.active {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.preview-content {
+    flex: 1;
+    background: #f8f9fa;
+    padding: 20px;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.preview-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.preview-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.preview-btn {
+    background: #667eea;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.preview-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.preview-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+    font-weight: bold;
+}
+</style>
+
+<script>
+// Função para salvar configurações de aparência
+function saveAppearanceSettings() {
+    const themeForm = document.getElementById('themeSettings');
+    const layoutForm = document.getElementById('layoutSettings');
+    const typographyForm = document.getElementById('typographySettings');
+    const animationForm = document.getElementById('animationSettings');
+    
+    const allSettings = {};
+    
+    // Coletar configurações de tema
+    const themeData = new FormData(themeForm);
+    Object.assign(allSettings, Object.fromEntries(themeData));
+    
+    // Coletar configurações de layout
+    const layoutData = new FormData(layoutForm);
+    Object.assign(allSettings, Object.fromEntries(layoutData));
+    
+    // Coletar configurações de tipografia
+    const typographyData = new FormData(typographyForm);
+    Object.assign(allSettings, Object.fromEntries(typographyData));
+    
+    // Coletar configurações de animação
+    const animationData = new FormData(animationForm);
+    Object.assign(allSettings, Object.fromEntries(animationData));
+    
+    // Garantir que primary_color vai no payload
+    if (!allSettings.primary_color) {
+        const customColor = document.getElementById('customColor');
+        if (customColor && customColor.value) {
+            allSettings.primary_color = customColor.value;
+        }
+    }
+    
+    // Enviar para o servidor
+    fetch('/settings/appearance/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(allSettings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire({
+                title: 'Sucesso!',
+                text: 'Configurações de aparência salvas com sucesso',
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false
+            });
+            
+            // Aplicar configurações imediatamente
+            applyAppearanceSettings(allSettings);
+        } else {
+            Swal.fire({
+                title: 'Erro!',
+                text: 'Erro ao salvar configurações de aparência',
+                icon: 'error'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        Swal.fire({
+            title: 'Erro!',
+            text: 'Erro ao salvar configurações de aparência',
+            icon: 'error'
+        });
+    });
+}
+
+// Função para aplicar configurações de aparência
+function applyAppearanceSettings(settings) {
+    // Aplicar tema
+    if (settings.theme === 'dark') {
+        document.body.classList.add('dark-theme');
+    } else {
+        document.body.classList.remove('dark-theme');
+    }
+    
+    // Aplicar cor primária
+    if (settings.primary_color) {
+        document.documentElement.style.setProperty('--primary-color', settings.primary_color);
+    }
+    
+    // Aplicar fonte
+    if (settings.font_family) {
+        document.body.style.fontFamily = settings.font_family + ', sans-serif';
+    }
+    
+    // Aplicar tamanho da fonte
+    if (settings.font_size) {
+        const sizes = {
+            'small': '14px',
+            'medium': '16px',
+            'large': '18px'
+        };
+        document.body.style.fontSize = sizes[settings.font_size] || '16px';
+    }
+}
+
+// Seleção de tema
+document.querySelectorAll('.theme-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        
+        const theme = this.dataset.theme;
+        document.querySelector(`input[value="${theme}"]`).checked = true;
+        
+        // Atualizar preview
+        updatePreview();
+    });
+});
+
+// Seleção de cor (define primary_color)
+document.querySelectorAll('.color-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        
+        const color = this.dataset.color;
+        document.documentElement.style.setProperty('--primary-color', color);
+        const colorInput = document.getElementById('customColor');
+        if (colorInput) colorInput.value = color;
+        
+        // Atualizar preview
+        updatePreview();
+    });
+});
+
+// Cor personalizada
+document.getElementById('customColor').addEventListener('change', function() {
+    const color = this.value;
+    document.documentElement.style.setProperty('--primary-color', color);
+    updatePreview();
+});
+
+// Atualizar preview
+function updatePreview() {
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color');
+    const previewSidebar = document.querySelector('.preview-sidebar');
+    const previewHeader = document.querySelector('.preview-header .preview-header');
+    const previewBtns = document.querySelectorAll('.preview-btn');
+    
+    if (previewSidebar) {
+        previewSidebar.style.background = primaryColor;
+    }
+    
+    previewBtns.forEach(btn => {
+        btn.style.background = primaryColor;
+    });
+}
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    // Selecionar itens salvos
+    const savedColor = '{{ appearance.primary_color or "#667eea" }}';
+    const colorOpt = document.querySelector(`.color-option[data-color="${savedColor}"]`);
+    if (colorOpt) colorOpt.classList.add('selected');
+    // refletir no picker
+    const picker = document.getElementById('customColor');
+    if (picker) picker.value = savedColor;
+    const themeSel = '{{ appearance.theme or "light" }}';
+    const themeOpt = document.querySelector(`.theme-option[data-theme="${themeSel}"]`);
+    if (themeOpt) themeOpt.classList.add('selected');
+    
+    // Atualizar preview inicial
+    updatePreview();
+    
+    // Aplicar mudanças em tempo real
+    document.querySelectorAll('input, select').forEach(element => {
+        element.addEventListener('change', function() {
+            const form = this.closest('form');
+            const formData = new FormData(form);
+            const settings = Object.fromEntries(formData);
+            applyAppearanceSettings(settings);
+        });
+    });
+});
+</script>
+{% endblock %}

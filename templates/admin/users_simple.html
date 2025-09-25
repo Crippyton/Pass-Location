@@ -1,0 +1,328 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Usuários - PassLocation Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-users"></i>
+                Gerenciar Usuários
+            </h1>
+            <a href="{{ url_for('create_user') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Novo Usuário
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros e Busca -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Buscar Usuário</label>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Nome ou e-mail...">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Filtrar por Função</label>
+                        <select class="form-select" id="roleFilter">
+                            <option value="">Todas as funções</option>
+                            <option value="admin">Administrador</option>
+                            <option value="service">Serviço</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="statusFilter">
+                            <option value="">Todos</option>
+                            <option value="active">Ativos</option>
+                            <option value="inactive">Inativos</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-grid">
+                            <button class="btn btn-outline-primary" onclick="applyFilters()">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Usuários -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list"></i>
+                    Lista de Usuários ({{ users|length }})
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if users %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Usuário</th>
+                                <th>E-mail</th>
+                                <th>Função</th>
+                                <th>Último Login</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                {{ user.name[0].upper() }}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ user.name }}</h6>
+                                            <small class="text-muted">ID: {{ user.id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted">{{ user.email }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if user.role == 'admin' else 'primary' }}">
+                                        <i class="fas fa-{{ 'crown' if user.role == 'admin' else 'user' }}"></i>
+                                        {{ 'Administrador' if user.role == 'admin' else 'Serviço' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user.last_login %}
+                                        <span class="text-muted">{{ user.last_login.strftime('%d/%m/%Y %H:%M') }}</span>
+                                    {% else %}
+                                        <span class="text-muted">Nunca</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Ativo
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewUser({{ user.id }})" title="Ver Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="editUser({{ user.id }})" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        {% if user.id != current_user.id %}
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteUser({{ user.id }}, '{{ user.name }}')" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">Nenhum usuário encontrado</h4>
+                    <p class="text-muted mb-4">Comece criando o primeiro usuário do sistema</p>
+                    <a href="{{ url_for('create_user') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Criar Primeiro Usuário
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estatísticas de Usuários -->
+<div class="row mt-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h4 class="text-primary">{{ users|length }}</h4>
+                <p class="text-muted mb-0">Total de Usuários</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-crown fa-2x text-danger mb-2"></i>
+                <h4 class="text-danger">{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</h4>
+                <p class="text-muted mb-0">Administradores</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-user fa-2x text-primary mb-2"></i>
+                <h4 class="text-primary">{{ users|selectattr('role', 'equalto', 'service')|list|length }}</h4>
+                <p class="text-muted mb-0">Usuários de Serviço</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                <h4 class="text-success">{{ users|selectattr('last_login', 'defined')|list|length }}</h4>
+                <p class="text-muted mb-0">Usuários Ativos</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Função para aplicar filtros
+function applyFilters() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const roleFilter = document.getElementById('roleFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const name = row.querySelector('h6').textContent.toLowerCase();
+        const email = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        const role = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+        const status = row.querySelector('td:nth-child(5)').textContent.toLowerCase();
+        
+        let show = true;
+        
+        // Filtro de busca
+        if (searchTerm && !name.includes(searchTerm) && !email.includes(searchTerm)) {
+            show = false;
+        }
+        
+        // Filtro de função
+        if (roleFilter) {
+            const roleText = role.includes('administrador') ? 'admin' : 'service';
+            if (roleText !== roleFilter) {
+                show = false;
+            }
+        }
+        
+        // Filtro de status
+        if (statusFilter) {
+            const isActive = status.includes('ativo');
+            if ((statusFilter === 'active' && !isActive) || (statusFilter === 'inactive' && isActive)) {
+                show = false;
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+// Função para visualizar usuário
+function viewUser(userId) {
+    Swal.fire({
+        title: 'Detalhes do Usuário',
+        text: `Visualizando informações do usuário ID: ${userId}`,
+        icon: 'info',
+        confirmButtonText: 'OK'
+    });
+}
+
+// Função para editar usuário
+function editUser(userId) {
+    Swal.fire({
+        title: 'Editar Usuário',
+        text: `Editando usuário ID: ${userId}`,
+        icon: 'info',
+        confirmButtonText: 'OK'
+    });
+}
+
+// Função para excluir usuário
+function deleteUser(userId, userName) {
+    Swal.fire({
+        title: 'Tem certeza?',
+        text: `Deseja realmente excluir o usuário "${userName}"? Esta ação não pode ser desfeita!`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sim, excluir!',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Enviar requisição de exclusão
+            fetch(`/users/${userId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Excluído!',
+                        text: 'Usuário excluído com sucesso',
+                        icon: 'success'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Erro!',
+                        text: 'Erro ao excluir usuário',
+                        icon: 'error'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                Swal.fire({
+                    title: 'Erro!',
+                    text: 'Erro ao excluir usuário',
+                    icon: 'error'
+                });
+            });
+        }
+    });
+}
+
+// Busca em tempo real
+document.getElementById('searchInput').addEventListener('input', function() {
+    applyFilters();
+});
+
+// Filtros automáticos
+document.getElementById('roleFilter').addEventListener('change', function() {
+    applyFilters();
+});
+
+document.getElementById('statusFilter').addEventListener('change', function() {
+    applyFilters();
+});
+</script>
+{% endblock %}

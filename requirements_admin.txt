@@ -1,0 +1,9 @@
+# Dependências para o PassLocation Admin Panel
+# Instale com: pip install -r requirements_admin.txt
+
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-Login==0.6.3
+Werkzeug==2.3.7
+requests==2.31.0
+schedule==1.2.0
