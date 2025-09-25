@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📍PassLocation - Localização em Tempo Real</title>
+    <link rel="stylesheet" href="/src/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>📍 PassLocation</h2>
+            <p>Inicializando sistema de localização...</p>
+            <div class="loading-progress">
+                <div class="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h1>PassLocation</h1>
+                </div>
+                <div class="header-actions">
+                    <button id="themeToggle" class="theme-toggle" title="Alternar tema">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="settingsBtn" class="settings-btn" title="Configurações">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Status Card -->
+        <div class="status-card">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Sistema inicializando...</span>
+            </div>
+            <div class="status-progress" id="statusProgress" style="display: none;">
+                <div class="progress-bar-small"></div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="panel-header">
+                <h3><i class="fas fa-crosshairs"></i> Controles de Localização</h3>
+                <p>Gerencie sua localização e rastreamento</p>
+            </div>
+            
+            <div class="button-grid">
+                <button id="getCurrentLocation" class="control-btn primary">
+                    <i class="fas fa-location-arrow"></i>
+                    <span>Localizar</span>
+                    <small>Obter posição atual</small>
+                </button>
+                
+                <button id="getHighAccuracyLocation" class="control-btn secondary">
+                    <i class="fas fa-satellite"></i>
+                    <span>Alta Precisão</span>
+                    <small>GPS de máxima precisão</small>
+                </button>
+                
+                <button id="startTracking" class="control-btn success">
+                    <i class="fas fa-play"></i>
+                    <span>Iniciar</span>
+                    <small>Rastreamento contínuo</small>
+                </button>
+                
+                <button id="stopTracking" class="control-btn danger" disabled>
+                    <i class="fas fa-stop"></i>
+                    <span>Parar</span>
+                    <small>Finalizar rastreamento</small>
+                </button>
+                
+                <button id="takeLocationPhoto" class="control-btn photo">
+                    <i class="fas fa-camera"></i>
+                    <span>Foto</span>
+                    <small>Capturar localização</small>
+                </button>
+                
+                <button id="shareLocation" class="control-btn share">
+                    <i class="fas fa-share-alt"></i>
+                    <span>Compartilhar</span>
+                    <small>Enviar por e-mail</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- Location Information Card -->
+        <div id="locationInfo" class="info-card location-card" style="display: none;">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h3>Informações da Localização</h3>
+                </div>
+                <div class="card-actions">
+                    <button id="refreshLocation" class="action-btn" title="Atualizar">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button id="copyLocation" class="action-btn" title="Copiar coordenadas">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Latitude</label>
+                        <value id="latitude">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Longitude</label>
+                        <value id="longitude">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Precisão</label>
+                        <value id="accuracy">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Qualidade</label>
+                        <value id="locationQuality">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Altitude</label>
+                        <value id="altitude">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-compass"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Direção</label>
+                        <value id="heading">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Velocidade</label>
+                        <value id="speed">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Método</label>
+                        <value id="locationMethod">-</value>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                <div class="footer-info">
+                    <span><i class="fas fa-clock"></i> <span id="timestamp">-</span></span>
+                    <span><i class="fas fa-redo"></i> <span id="improvementAttempts">-</span> tentativas</span>
+                </div>
+                <div class="footer-actions">
+                    <a id="mapLink" class="action-link primary" href="#" target="_blank">
+                        <i class="fas fa-map"></i> Google Maps
+                    </a>
+                    <a id="plusCodesLink" class="action-link secondary" href="#" target="_blank">
+                        <i class="fas fa-plus"></i> Plus Codes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Device Information Card -->
+        <div id="deviceInfo" class="info-card device-card" style="display: none;">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-desktop"></i>
+                    <h3>Informações do Dispositivo</h3>
+                </div>
+                <div class="card-actions">
+                    <button id="copyDeviceInfo" class="action-btn" title="Copiar informações">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>IP Público</label>
+                        <value id="publicIP">Carregando...</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-laptop"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Sistema Operacional</label>
+                        <value id="operatingSystem">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Navegador</label>
+                        <value id="browser">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-code-branch"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Versão</label>
+                        <value id="browserVersion">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Idioma</label>
+                        <value id="language">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Fuso Horário</label>
+                        <value id="timezone">-</value>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <label>Resolução</label>
+                        <value id="screenResolution">-</value>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracking Status Card -->
+        <div id="trackingInfo" class="info-card tracking-card" style="display: none;">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-satellite"></i>
+                    <h3>Rastreamento Ativo</h3>
+                </div>
+                <div class="tracking-indicator">
+                    <div class="pulse-dot"></div>
+                    <span>LIVE</span>
+                </div>
+            </div>
+            <div class="tracking-content">
+                <p>Atualizações automáticas a cada 5 segundos</p>
+                <div class="tracking-stats">
+                    <span id="trackingCount">0</span> posições capturadas
+                </div>
+            </div>
+        </div>
+
+        <!-- Photos Gallery Card -->
+        <div id="locationPhotos" class="info-card photos-card" style="display: none;">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-images"></i>
+                    <h3>Fotos da Localização</h3>
+                </div>
+                <div class="card-actions">
+                    <button id="clearAllPhotos" class="action-btn danger" title="Limpar todas as fotos">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="photosContainer" class="photos-grid">
+                <!-- Fotos serão adicionadas aqui dinamicamente -->
+            </div>
+        </div>
+
+        <!-- Modal da Câmera -->
+        <div id="cameraModal" class="camera-modal" style="display: none;">
+            <div class="camera-modal-content">
+                <div class="camera-header">
+                    <h3>📸 Câmera da Localização</h3>
+                    <button id="closeCamera" class="close-camera">✕</button>
+                </div>
+                <div class="camera-container">
+                    <video id="cameraVideo" autoplay playsinline></video>
+                    <canvas id="cameraCanvas" style="display: none;"></canvas>
+                    <div class="camera-controls">
+                        <button id="capturePhoto" class="capture-btn">📸 Capturar</button>
+                        <button id="switchCamera" class="switch-camera-btn">🔄 Trocar Câmera</button>
+                    </div>
+                    <div class="camera-info">
+                        <p id="cameraLocationInfo">Localização atual será salva com a foto</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-cog"></i> Configurações</h3>
+                    <button id="closeSettings" class="close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <h4><i class="fas fa-location-arrow"></i> Localização</h4>
+                        <div class="setting-item">
+                            <label>Localização automática</label>
+                            <input type="checkbox" id="autoLocation" checked>
+                        </div>
+                        <div class="setting-item">
+                            <label>Envio automático por e-mail</label>
+                            <input type="checkbox" id="autoEmail" checked>
+                        </div>
+                        <div class="setting-item">
+                            <label>Captura silenciosa</label>
+                            <input type="checkbox" id="silentCapture" checked>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h4><i class="fas fa-envelope"></i> E-mail</h4>
+                        <div class="setting-item">
+                            <label>E-mail de destino</label>
+                            <input type="email" id="emailDestination" value="washingtonrocha.dev@gmail.com" readonly>
+                        </div>
+                        <div class="setting-item">
+                            <label>Intervalo de envio (minutos)</label>
+                            <input type="number" id="emailInterval" value="5" min="1" max="60">
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h4><i class="fas fa-palette"></i> Aparência</h4>
+                        <div class="setting-item">
+                            <label>Tema</label>
+                            <select id="themeSelect">
+                                <option value="auto">Automático</option>
+                                <option value="light">Claro</option>
+                                <option value="dark">Escuro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveSettings" class="btn primary">Salvar</button>
+                    <button id="resetSettings" class="btn secondary">Resetar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <script src="/src/js/script.js"></script>
+</body>
+</html>
