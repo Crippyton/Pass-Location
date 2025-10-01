@@ -58,6 +58,17 @@
                         <div class="form-text">Uma descrição detalhada ajuda na organização</div>
                     </div>
                     
+                    <div class="mb-4">
+                        <label for="template_id" class="form-label">
+                            <i class="fas fa-file-code"></i> Template do Projeto
+                        </label>
+                        <select class="form-select" id="template_id" name="template_id" required>
+                            <option value="">Selecione um template...</option>
+                            <!-- Templates carregados via JavaScript -->
+                        </select>
+                        <div class="form-text">Escolha o template que será usado para exibir o projeto</div>
+                    </div>
+                    
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-check form-switch mb-3">
@@ -153,13 +164,50 @@
 
 {% block scripts %}
 <script>
+// Carregar templates ao inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    loadTemplates();
+});
+
+// Carregar templates disponíveis
+function loadTemplates() {
+    fetch('/api/templates')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const select = document.getElementById('template_id');
+                select.innerHTML = '<option value="">Selecione um template...</option>';
+                
+                data.templates.forEach(template => {
+                    const option = document.createElement('option');
+                    option.value = template.id;
+                    option.textContent = `${template.name} - ${template.repository_name}`;
+                    option.title = template.description;
+                    select.appendChild(option);
+                });
+            } else {
+                console.error('Erro ao carregar templates:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+        });
+}
+
 // Validação do formulário
 document.getElementById('projectForm').addEventListener('submit', function(e) {
     const name = document.getElementById('name').value.trim();
+    const templateId = document.getElementById('template_id').value;
     
     if (!name) {
         e.preventDefault();
         Swal.fire('Erro', 'Por favor, preencha o nome do projeto', 'error');
+        return;
+    }
+    
+    if (!templateId) {
+        e.preventDefault();
+        Swal.fire('Erro', 'Por favor, selecione um template para o projeto', 'error');
         return;
     }
     

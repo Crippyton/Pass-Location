@@ -1,0 +1,94 @@
+# Arquivos de ambiente Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Arquivos de ambiente virtual
+venv/
+ENV/
+env/
+
+# Arquivos de banco de dados
+instance/*.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Arquivos de configuração sensíveis
+*.key
+*.pem
+*.env
+config.ini
+
+# Arquivos de log
+*.log
+logs/
+
+# Arquivos temporários
+.DS_Store
+Thumbs.db
+.tmp/
+.temp/
+
+# Arquivos de upload
+uploads/*
+!uploads/.gitkeep
+
+# Arquivos de cache
+.cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Arquivos específicos do projeto
+ngrok.exe
+.ngrok/
+.ngrok.yml
+
+# Arquivos de IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Arquivos de backup
+*_backup_*
+*.bak
+*.backup
+
+# Arquivos de mídia
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.mp4
+*.avi
+*.mov
+
+# Outros
+node_modules/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Templates que não devem ser versionados
+Projetos/PassLocation-Templates/

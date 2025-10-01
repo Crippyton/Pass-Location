@@ -28,6 +28,22 @@ pip install -r requirements_admin.txt
 
 echo.
 echo ========================================
+echo    Verificando Ngrok...
+echo ========================================
+echo.
+
+REM Verificar se ngrok esta instalado
+python -c "import subprocess; exit(0 if subprocess.run(['ngrok', 'version'], capture_output=True).returncode == 0 else 1)" >nul 2>&1
+if errorlevel 1 (
+    echo Ngrok nao encontrado. Instalando...
+    python install_ngrok.py
+    echo.
+) else (
+    echo Ngrok ja esta instalado!
+    echo.
+)
+
+echo ========================================
 echo    Sistema iniciando...
 echo ========================================
 echo.
@@ -37,10 +53,13 @@ echo Credenciais:
 echo Email: washingtonrocha.dev@gmail.com
 echo Senha: 94895255Rc@#
 echo.
+echo NOVO: Agora voce pode gerar links publicos com Ngrok!
+echo Acesse a pagina de Links para usar esta funcionalidade.
+echo.
 echo Para parar o servidor, pressione Ctrl+C
 echo.
 
 REM Iniciar servidor
-python admin_app.py
+python admin_app_simple.py
 
 pause

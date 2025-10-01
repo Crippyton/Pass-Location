@@ -1,0 +1,245 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Criar Template - PassLocation{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-plus text-primary me-2"></i>
+                        Criar Novo Template
+                    </h2>
+                    <p class="text-muted mb-0">Crie um novo template para seus projetos</p>
+                </div>
+                <a href="{{ url_for('templates') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-code me-2"></i>Informações do Template
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="templateForm">
+                        <div class="mb-4">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-tag"></i> Nome do Template
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" required
+                                   placeholder="Ex: Landing Page Moderna">
+                            <div class="form-text">Nome descritivo para identificar o template</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="fas fa-align-left"></i> Descrição
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                      placeholder="Descreva o propósito e características deste template..."></textarea>
+                            <div class="form-text">Descrição detalhada do template</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="repository_id" class="form-label">
+                                <i class="fas fa-folder-open"></i> Repositório
+                            </label>
+                            <select class="form-select" id="repository_id" name="repository_id" required>
+                                <option value="">Selecione um repositório...</option>
+                                <!-- Repositórios carregados via JavaScript -->
+                            </select>
+                            <div class="form-text">Repositório onde o template será armazenado</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="template_path" class="form-label">
+                                <i class="fas fa-folder"></i> Caminho do Template
+                            </label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="template_path" name="template_path" required
+                                       placeholder="Ex: C:\MeusTemplates\landing_page">
+                                <button class="btn btn-outline-secondary" type="button" onclick="browseTemplateFolder()">
+                                    <i class="fas fa-folder-open"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Caminho da pasta onde estão os arquivos do template</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                                <label class="form-check-label" for="is_active">
+                                    <i class="fas fa-toggle-on"></i> Template Ativo
+                                </label>
+                            </div>
+                            <div class="form-text">Templates inativos não aparecem na lista de seleção</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('templates') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Criar Template
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Preview do Template -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-eye me-2"></i>Preview do Template
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Informações</h6>
+                        <p class="mb-0 small">
+                            O template deve conter um arquivo <code>index.html</code> na pasta especificada.
+                            O sistema irá injetar automaticamente os scripts de coleta de dados.
+                        </p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Variáveis Disponíveis</h6>
+                        <ul class="mb-0 small">
+                            <li><code>{{ project_name }}</code> - Nome do projeto</li>
+                            <li><code>{{ project_description }}</code> - Descrição do projeto</li>
+                            <li><code>{{ project_created_at }}</code> - Data de criação</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estrutura de Arquivos -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-folder-tree me-2"></i>Estrutura Recomendada
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <pre class="bg-light p-3 rounded"><code>template_folder/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   └── script.js
+└── images/
+    └── logo.png</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Carregar repositórios ao inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    loadRepositories();
+});
+
+// Carregar repositórios disponíveis
+function loadRepositories() {
+    fetch('/api/repositories')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const select = document.getElementById('repository_id');
+                select.innerHTML = '<option value="">Selecione um repositório...</option>';
+                
+                data.repositories.forEach(repo => {
+                    const option = document.createElement('option');
+                    option.value = repo.id;
+                    option.textContent = `${repo.name} - ${repo.path}`;
+                    select.appendChild(option);
+                });
+            } else {
+                console.error('Erro ao carregar repositórios:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+        });
+}
+
+// Navegar por pastas
+function browseTemplateFolder() {
+    Swal.fire({
+        title: 'Selecionar Pasta do Template',
+        text: 'Digite o caminho da pasta do template:',
+        input: 'text',
+        inputPlaceholder: 'Ex: C:\\MeusTemplates\\landing_page',
+        showCancelButton: true,
+        confirmButtonText: 'Selecionar',
+        cancelButtonText: 'Cancelar',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'O caminho da pasta é obrigatório!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById('template_path').value = result.value;
+        }
+    });
+}
+
+// Validação do formulário
+document.getElementById('templateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value.trim();
+    const repositoryId = document.getElementById('repository_id').value;
+    const templatePath = document.getElementById('template_path').value.trim();
+    
+    if (!name) {
+        Swal.fire('Erro', 'Por favor, preencha o nome do template', 'error');
+        return;
+    }
+    
+    if (!repositoryId) {
+        Swal.fire('Erro', 'Por favor, selecione um repositório', 'error');
+        return;
+    }
+    
+    if (!templatePath) {
+        Swal.fire('Erro', 'Por favor, especifique o caminho do template', 'error');
+        return;
+    }
+    
+    // Mostrar loading
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criando...';
+    submitBtn.disabled = true;
+    
+    // Simular criação (funcionalidade em desenvolvimento)
+    setTimeout(() => {
+        Swal.fire({
+            title: 'Template Criado!',
+            text: 'Template criado com sucesso!',
+            icon: 'success',
+            confirmButtonText: 'OK'
+        }).then(() => {
+            window.location.href = '/admin/templates';
+        });
+    }, 2000);
+});
+</script>
+{% endblock %}

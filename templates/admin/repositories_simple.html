@@ -1,0 +1,849 @@
+{% extends "base_simple.html" %}
+
+{% block title %}Gerenciar Repositórios - PassLocation{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-folder-open text-primary me-2"></i>
+                        Gerenciar Repositórios
+                    </h2>
+                    <p class="text-muted mb-0">Gerencie seus repositórios de templates de projetos</p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="syncRepositories()" title="Sincronizar com Sistema de Arquivos">
+                        <i class="fas fa-sync-alt me-2"></i>Sincronizar
+                    </button>
+                    <button class="btn btn-info" onclick="checkGitStatus()" title="Verificar Status Git">
+                        <i class="fas fa-git-alt me-2"></i>Status Git
+                    </button>
+                    <button class="btn btn-warning" onclick="showGitCommitModal()" title="Fazer Commit e Push">
+                        <i class="fas fa-code-branch me-2"></i>Commit & Push
+                    </button>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRepositoryModal">
+                        <i class="fas fa-plus me-2"></i>Novo Repositório
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="totalRepositories">0</h4>
+                            <small>Total de Repositórios</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-folder-open fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="totalTemplates">0</h4>
+                            <small>Total de Templates</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-file-code fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="activeRepositories">0</h4>
+                            <small>Repositórios Ativos</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="defaultRepository">-</h4>
+                            <small>Repositório Padrão</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-star fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Repositórios -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i>Repositórios
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="repositoriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Caminho</th>
+                                    <th>Descrição</th>
+                                    <th>Templates</th>
+                                    <th>Status</th>
+                                    <th>Padrão</th>
+                                    <th>Criado em</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repositoriesTableBody">
+                                <!-- Dados carregados via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adicionar Repositório -->
+<div class="modal fade" id="addRepositoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>Novo Repositório
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addRepositoryForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Repositório</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Caminho da Pasta</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="path" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="browseFolder()">
+                                <i class="fas fa-folder-open"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">Caminho onde serão armazenados os templates</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_default" id="isDefault">
+                            <label class="form-check-label" for="isDefault">
+                                Definir como repositório padrão
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Criar Repositório
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Repositório -->
+<div class="modal fade" id="editRepositoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit me-2"></i>Editar Repositório
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editRepositoryForm">
+                <input type="hidden" name="id" id="editRepositoryId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Repositório</label>
+                        <input type="text" class="form-control" name="name" id="editRepositoryName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Caminho da Pasta</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="path" id="editRepositoryPath" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="browseFolderEdit()">
+                                <i class="fas fa-folder-open"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" name="description" id="editRepositoryDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_active" id="editIsActive">
+                            <label class="form-check-label" for="editIsActive">
+                                Repositório ativo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Salvar Alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Git Commit -->
+<div class="modal fade" id="gitCommitModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-code-branch me-2"></i>Commit & Push para GitHub
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Status Git -->
+                <div id="gitStatusInfo" class="mb-4">
+                    <div class="alert alert-info">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Verificando status do repositório...
+                    </div>
+                </div>
+                
+                <!-- Formulário de Commit -->
+                <form id="gitCommitForm">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Commit</label>
+                        <select class="form-select" id="commitType" onchange="updateCommitMessage()">
+                            <option value="feat">✨ feat: Nova funcionalidade</option>
+                            <option value="fix">🐛 fix: Correção de bug</option>
+                            <option value="docs">📚 docs: Documentação</option>
+                            <option value="style">💄 style: Formatação, sem mudança de código</option>
+                            <option value="refactor">♻️ refactor: Refatoração de código</option>
+                            <option value="perf">⚡ perf: Melhoria de performance</option>
+                            <option value="test">🧪 test: Adição ou correção de testes</option>
+                            <option value="chore">🔧 chore: Mudanças em ferramentas, configurações</option>
+                            <option value="template">🎨 template: Mudanças em templates</option>
+                            <option value="update">🔄 update: Atualização de conteúdo</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Descrição do Commit</label>
+                        <input type="text" class="form-control" id="commitDescription" 
+                               placeholder="Descreva brevemente as mudanças..." required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Mensagem Completa</label>
+                        <textarea class="form-control" id="commitMessage" rows="3" required></textarea>
+                        <div class="form-text">
+                            <strong>Dica:</strong> Use o formato: tipo: descrição. Ex: "feat: adicionar novo template de landing page"
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Importante</h6>
+                        <ul class="mb-0 small">
+                            <li>Certifique-se de que todas as alterações estão prontas</li>
+                            <li>O commit será enviado para a branch <strong>main</strong></li>
+                            <li>Esta ação não pode ser desfeita facilmente</li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" onclick="executeGitCommit()">
+                    <i class="fas fa-code-branch me-2"></i>Commit & Push
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let repositories = [];
+
+// Carregar repositórios ao inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    loadRepositories();
+});
+
+// Carregar repositórios
+function loadRepositories() {
+    fetch('/api/repositories')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                repositories = data.repositories;
+                updateStatistics();
+                renderRepositoriesTable();
+            } else {
+                Swal.fire('Erro!', data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            Swal.fire('Erro!', 'Erro ao carregar repositórios', 'error');
+        });
+}
+
+// Atualizar estatísticas
+function updateStatistics() {
+    document.getElementById('totalRepositories').textContent = repositories.length;
+    document.getElementById('totalTemplates').textContent = repositories.reduce((sum, repo) => sum + repo.templates_count, 0);
+    document.getElementById('activeRepositories').textContent = repositories.filter(repo => repo.is_active).length;
+    
+    const defaultRepo = repositories.find(repo => repo.is_default);
+    document.getElementById('defaultRepository').textContent = defaultRepo ? defaultRepo.name : '-';
+}
+
+// Renderizar tabela de repositórios
+function renderRepositoriesTable() {
+    const tbody = document.getElementById('repositoriesTableBody');
+    tbody.innerHTML = '';
+    
+    repositories.forEach(repo => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                <strong>${repo.name}</strong>
+                ${repo.is_default ? '<span class="badge bg-warning ms-2">Padrão</span>' : ''}
+            </td>
+            <td>
+                <code class="text-muted">${repo.path}</code>
+            </td>
+            <td>${repo.description || '-'}</td>
+            <td>
+                <span class="badge bg-info">${repo.templates_count} templates</span>
+            </td>
+            <td>
+                <span class="badge ${repo.is_active ? 'bg-success' : 'bg-secondary'}">
+                    ${repo.is_active ? 'Ativo' : 'Inativo'}
+                </span>
+            </td>
+            <td>
+                ${repo.is_default ? '<i class="fas fa-star text-warning"></i>' : '-'}
+            </td>
+            <td>${new Date(repo.created_at).toLocaleDateString('pt-BR')}</td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" onclick="editRepository(${repo.id})" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    ${!repo.is_default ? `
+                        <button class="btn btn-outline-warning" onclick="setDefaultRepository(${repo.id})" title="Definir como Padrão">
+                            <i class="fas fa-star"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="deleteRepository(${repo.id})" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Adicionar repositório
+document.getElementById('addRepositoryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    data.is_default = data.is_default === 'on';
+    
+    fetch('/api/repositories', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire('Sucesso!', data.message, 'success');
+            bootstrap.Modal.getInstance(document.getElementById('addRepositoryModal')).hide();
+            this.reset();
+            loadRepositories();
+        } else {
+            Swal.fire('Erro!', data.error, 'error');
+        }
+    });
+});
+
+// Editar repositório
+function editRepository(id) {
+    const repo = repositories.find(r => r.id === id);
+    if (!repo) return;
+    
+    document.getElementById('editRepositoryId').value = repo.id;
+    document.getElementById('editRepositoryName').value = repo.name;
+    document.getElementById('editRepositoryPath').value = repo.path;
+    document.getElementById('editRepositoryDescription').value = repo.description || '';
+    document.getElementById('editIsActive').checked = repo.is_active;
+    
+    new bootstrap.Modal(document.getElementById('editRepositoryModal')).show();
+}
+
+// Salvar edição de repositório
+document.getElementById('editRepositoryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    data.is_active = data.is_active === 'on';
+    const id = data.id;
+    delete data.id;
+    
+    fetch(`/api/repositories/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire('Sucesso!', data.message, 'success');
+            bootstrap.Modal.getInstance(document.getElementById('editRepositoryModal')).hide();
+            loadRepositories();
+        } else {
+            Swal.fire('Erro!', data.error, 'error');
+        }
+    });
+});
+
+// Definir repositório padrão
+function setDefaultRepository(id) {
+    Swal.fire({
+        title: 'Definir como Padrão',
+        text: 'Tem certeza que deseja definir este repositório como padrão?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sim, definir',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/api/repositories/set-default/${id}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire('Sucesso!', data.message, 'success');
+                    loadRepositories();
+                } else {
+                    Swal.fire('Erro!', data.error, 'error');
+                }
+            });
+        }
+    });
+}
+
+// Excluir repositório
+function deleteRepository(id) {
+    const repo = repositories.find(r => r.id === id);
+    if (!repo) return;
+    
+    Swal.fire({
+        title: 'Excluir Repositório',
+        text: `Tem certeza que deseja excluir o repositório "${repo.name}"?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sim, excluir',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#dc3545'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/api/repositories/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire('Sucesso!', data.message, 'success');
+                    loadRepositories();
+                } else {
+                    Swal.fire('Erro!', data.error, 'error');
+                }
+            });
+        }
+    });
+}
+
+// Navegar por pastas
+function browseFolder() {
+    Swal.fire({
+        title: 'Selecionar Pasta',
+        text: 'Digite o caminho da pasta:',
+        input: 'text',
+        inputPlaceholder: 'Ex: C:\\MeusTemplates',
+        showCancelButton: true,
+        confirmButtonText: 'Selecionar',
+        cancelButtonText: 'Cancelar',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'O caminho da pasta é obrigatório!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.querySelector('input[name="path"]').value = result.value;
+        }
+    });
+}
+
+function browseFolderEdit() {
+    Swal.fire({
+        title: 'Selecionar Pasta',
+        text: 'Digite o caminho da pasta:',
+        input: 'text',
+        inputPlaceholder: 'Ex: C:\\MeusTemplates',
+        showCancelButton: true,
+        confirmButtonText: 'Selecionar',
+        cancelButtonText: 'Cancelar',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'O caminho da pasta é obrigatório!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById('editRepositoryPath').value = result.value;
+        }
+    });
+}
+
+// Sincronizar repositórios
+function syncRepositories() {
+    Swal.fire({
+        title: 'Sincronizar Repositórios',
+        text: 'Deseja sincronizar os repositórios com o sistema de arquivos?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sim, Sincronizar',
+        cancelButtonText: 'Cancelar',
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+            return fetch('/api/repositories/sync', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    throw new Error(data.error || 'Erro ao sincronizar');
+                }
+                return data;
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Erro: ${error.message}`);
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Sucesso!',
+                text: result.value.message,
+                icon: 'success',
+                confirmButtonText: 'OK'
+            }).then(() => {
+                // Recarregar a página para mostrar os novos dados
+                loadRepositories();
+            });
+        }
+    });
+}
+
+// Verificar status Git
+function checkGitStatus() {
+    Swal.fire({
+        title: 'Verificando Status Git',
+        text: 'Aguarde enquanto verificamos o status do repositório...',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    fetch('/api/repositories/git-status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                Swal.fire({
+                    title: 'Erro',
+                    text: data.error,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+            
+            if (!data.is_git_repo) {
+                Swal.fire({
+                    title: 'Não é um Repositório Git',
+                    text: data.message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+            
+            let changesText = '';
+            if (data.has_changes) {
+                changesText = '<ul>';
+                data.changes.forEach(change => {
+                    changesText += `<li><strong>${change.type}:</strong> ${change.file}</li>`;
+                });
+                changesText += '</ul>';
+            } else {
+                changesText = '<p class="text-success">✅ Nenhuma alteração pendente</p>';
+            }
+            
+            Swal.fire({
+                title: 'Status do Repositório Git',
+                html: `
+                    <div class="text-start">
+                        <p><strong>Branch:</strong> ${data.current_branch}</p>
+                        <p><strong>Status:</strong> ${data.message}</p>
+                        <div class="mt-3">
+                            <strong>Alterações:</strong>
+                            ${changesText}
+                        </div>
+                    </div>
+                `,
+                icon: data.has_changes ? 'info' : 'success',
+                confirmButtonText: 'OK'
+            });
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            Swal.fire({
+                title: 'Erro',
+                text: 'Erro ao verificar status Git',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+}
+
+// Mostrar modal de commit
+function showGitCommitModal() {
+    const modal = new bootstrap.Modal(document.getElementById('gitCommitModal'));
+    modal.show();
+    
+    // Verificar status Git ao abrir o modal
+    checkGitStatusInModal();
+}
+
+// Verificar status Git no modal
+function checkGitStatusInModal() {
+    const statusDiv = document.getElementById('gitStatusInfo');
+    
+    fetch('/api/repositories/git-status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                statusDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Erro: ${data.error}
+                    </div>
+                `;
+                return;
+            }
+            
+            if (!data.is_git_repo) {
+                statusDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>${data.message}
+                    </div>
+                `;
+                return;
+            }
+            
+            let changesText = '';
+            if (data.has_changes) {
+                changesText = '<ul class="mb-0">';
+                data.changes.forEach(change => {
+                    changesText += `<li><strong>${change.type}:</strong> ${change.file}</li>`;
+                });
+                changesText += '</ul>';
+            } else {
+                changesText = '<p class="mb-0 text-success">✅ Nenhuma alteração pendente</p>';
+            }
+            
+            statusDiv.innerHTML = `
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-git-alt me-2"></i>Status do Repositório</h6>
+                    <p class="mb-2"><strong>Branch:</strong> ${data.current_branch}</p>
+                    <p class="mb-2"><strong>Status:</strong> ${data.message}</p>
+                    <div>
+                        <strong>Alterações:</strong>
+                        ${changesText}
+                    </div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            statusDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Erro ao verificar status Git
+                </div>
+            `;
+        });
+}
+
+// Atualizar mensagem de commit
+function updateCommitMessage() {
+    const type = document.getElementById('commitType').value;
+    const description = document.getElementById('commitDescription').value;
+    const messageField = document.getElementById('commitMessage');
+    
+    if (description) {
+        const typeMap = {
+            'feat': 'feat',
+            'fix': 'fix',
+            'docs': 'docs',
+            'style': 'style',
+            'refactor': 'refactor',
+            'perf': 'perf',
+            'test': 'test',
+            'chore': 'chore',
+            'template': 'template',
+            'update': 'update'
+        };
+        
+        const commitType = typeMap[type] || 'feat';
+        messageField.value = `${commitType}: ${description}`;
+    }
+}
+
+// Executar commit Git
+function executeGitCommit() {
+    const message = document.getElementById('commitMessage').value.trim();
+    
+    if (!message) {
+        Swal.fire({
+            title: 'Erro',
+            text: 'Por favor, preencha a mensagem de commit',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+    
+    Swal.fire({
+        title: 'Confirmar Commit',
+        html: `
+            <div class="text-start">
+                <p><strong>Mensagem:</strong></p>
+                <code class="d-block p-2 bg-light rounded">${message}</code>
+                <p class="mt-3">Deseja continuar com o commit e push?</p>
+            </div>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sim, Fazer Commit',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#ffc107',
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+            return fetch('/api/repositories/git-commit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    throw new Error(data.error || 'Erro ao fazer commit');
+                }
+                return data;
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Erro: ${error.message}`);
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Sucesso!',
+                html: `
+                    <div class="text-start">
+                        <p>${result.value.message}</p>
+                        <div class="mt-3">
+                            <strong>Detalhes:</strong>
+                            <ul class="mb-0">
+                                ${result.value.details.map(detail => `<li>${detail}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                icon: 'success',
+                confirmButtonText: 'OK'
+            }).then(() => {
+                // Fechar modal
+                bootstrap.Modal.getInstance(document.getElementById('gitCommitModal')).hide();
+            });
+        }
+    });
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    // Atualizar mensagem quando descrição mudar
+    document.getElementById('commitDescription').addEventListener('input', updateCommitMessage);
+});
+</script>
+{% endblock %}

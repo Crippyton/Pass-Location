@@ -262,6 +262,64 @@
                             <label class="form-check-label">Registrar Atividades</label>
                         </div>
                     </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Password Vault</label>
+                        <div class="d-grid">
+                            <a href="{{ url_for('password_vault') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-shield-alt me-2"></i>Gerenciar Credenciais e API Keys
+                            </a>
+                        </div>
+                        <small class="text-muted">Gerencie suas credenciais, senhas e API keys de forma segura</small>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Configurações de Repositórios -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-folder-open"></i>
+                    Configurações de Repositórios
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="repositorySettings">
+                    <div class="mb-3">
+                        <label class="form-label">Pasta de Projetos</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="projects_path" 
+                                   value="{{ projects_default_path }}" 
+                                   placeholder="Caminho para pasta de projetos">
+                            <button class="btn btn-outline-secondary" type="button" onclick="browseFolder()">
+                                <i class="fas fa-folder-open"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">Pasta onde serão armazenados os templates de projetos</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="auto_create_templates" checked>
+                            <label class="form-check-label">Criar templates automaticamente</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="sync_templates" checked>
+                            <label class="form-check-label">Sincronizar templates com repositório</label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Salvar Configurações
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -482,5 +540,118 @@ document.addEventListener('DOMContentLoaded', function() {
     // Aqui você carregaria as configurações do servidor
     console.log('Configurações carregadas');
 });
+// Configurações de Repositórios
+document.getElementById('repositorySettings').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Converter checkboxes para boolean
+    data.auto_create_templates = data.auto_create_templates === 'on';
+    data.sync_templates = data.sync_templates === 'on';
+    
+    // Mostrar loading
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Salvando...';
+    submitBtn.disabled = true;
+    
+    fetch('/admin/update-repository-settings', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Sucesso!',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 3000
+            }).then(() => {
+                // Atualizar o valor do campo com o novo caminho
+                if (data.new_path) {
+                    document.querySelector('input[name="projects_path"]').value = data.new_path;
+                }
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Erro!',
+                text: data.error
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Erro!',
+            text: 'Erro ao salvar configurações. Tente novamente.'
+        });
+    })
+    .finally(() => {
+        // Restaurar botão
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+// Função para navegar por pastas (simulada)
+function browseFolder() {
+    const currentPath = document.querySelector('input[name="projects_path"]').value;
+    
+    Swal.fire({
+        title: 'Selecionar Pasta de Templates',
+        html: `
+            <div class="text-start">
+                <p><strong>Pasta atual:</strong></p>
+                <code class="d-block mb-3 p-2 bg-light rounded">${currentPath || 'Nenhuma pasta selecionada'}</code>
+                <p><strong>Digite o novo caminho:</strong></p>
+            </div>
+        `,
+        input: 'text',
+        inputValue: currentPath,
+        inputPlaceholder: 'Ex: C:\\Users\\Washlngton\\Desktop\\Projetos\\Pass-Location\\Projetos\\PassLocation-Templates',
+        showCancelButton: true,
+        confirmButtonText: 'Salvar Caminho',
+        cancelButtonText: 'Cancelar',
+        inputValidator: (value) => {
+            if (!value || !value.trim()) {
+                return 'O caminho da pasta é obrigatório!';
+            }
+            if (!value.includes('\\') && !value.includes('/')) {
+                return 'Digite um caminho válido (ex: C:\\Pasta\\Templates)';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const newPath = result.value.trim();
+            document.querySelector('input[name="projects_path"]').value = newPath;
+            
+            // Mostrar preview do caminho
+            Swal.fire({
+                title: 'Caminho Atualizado',
+                html: `
+                    <div class="text-start">
+                        <p><strong>Novo caminho:</strong></p>
+                        <code class="d-block p-2 bg-light rounded">${newPath}</code>
+                        <p class="mt-3 text-muted small">
+                            <i class="fas fa-info-circle"></i> 
+                            Clique em "Salvar Configurações" para aplicar a mudança.
+                        </p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonText: 'OK'
+            });
+        }
+    });
+}
 </script>
 {% endblock %}
